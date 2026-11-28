@@ -2,546 +2,658 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Биолаборатория: генезис штаммов</title>
+<title>Микрокосм: симуляция водоёма</title>
 <style>
-html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;color:#dbe7ff}
-#wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-#c{width:min(100vw,177.7vh);height:min(56.25vw,100vh);border-radius:6px;background:#05070d;cursor:pointer}
+html,body{margin:0;height:100%;background:#02070b;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;color:#cfe6ee}
+#wrap{position:relative;width:100vw;height:100vh}
+#c{position:absolute;inset:0;width:100vw;height:100vh;background:#04121a;cursor:crosshair}
 #ui{position:absolute;inset:0;pointer-events:none}
-#top{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;gap:18px;padding:0 14px;background:linear-gradient(#0c1222,#0a0f1c);border-bottom:1px solid #1e2a4a;font-size:13px}
-#top b{color:#7ef0b2}
-.btn{pointer-events:auto;background:linear-gradient(#16213e,#101a33);border:1px solid #2f4a86;color:#cfe0ff;font-size:12px;padding:5px 11px;border-radius:7px;cursor:pointer;transition:.15s}
-.btn:hover{background:#1d3a6e;border-color:#5b8ff0}
+#top{position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;gap:16px;padding:0 14px;
+ background:linear-gradient(rgba(4,20,28,.92),rgba(4,16,24,.75));border-bottom:1px solid rgba(80,200,220,.25);font-size:13px}
+#top b{color:#9ff0d2}
+#top .v{color:#bfe6f5}
+#menu{position:absolute;bottom:10px;left:10px;display:flex;gap:7px;flex-wrap:wrap;max-width:80%}
+.btn{pointer-events:auto;background:linear-gradient(rgba(14,44,58,.85),rgba(8,26,38,.85));border:1px solid rgba(90,220,230,.45);
+ color:#cff3f2;font-size:12.5px;padding:6px 12px;border-radius:9px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px)}
+.btn:hover{background:rgba(30,90,110,.9);border-color:#7ef0e0;box-shadow:0 0 12px rgba(80,240,220,.35)}
 .btn:disabled{opacity:.35;cursor:default}
-.btn.gold{border-color:#b48b2a;background:linear-gradient(#3a2e10,#241c08);color:#ffe9a8}
-#menu{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
-#hint{position:absolute;bottom:10px;right:10px;font-size:12px;color:#8fa4c8;max-width:28%;text-align:right}
-#spec{position:absolute;left:8px;top:42px;bottom:44px;width:216px;overflow-y:auto;background:rgba(8,12,24,.85);border:1px solid #1e2a4a;border-radius:10px;padding:6px;pointer-events:auto}
-#spec .s{padding:5px 7px;border-radius:6px;margin:3px 0;cursor:pointer;font-size:12px;border:1px solid transparent}
-#spec .s:hover{background:#12203c}
-#spec .s.sel{border-color:#5b8ff0;background:#14274a}
-#spec .tag{float:right;font-size:10px;opacity:.75}
-#panel{position:absolute;right:8px;top:42px;bottom:44px;width:330px;overflow-y:auto;background:rgba(10,14,28,.92);border:1px solid #2f4a86;border-radius:10px;padding:10px;pointer-events:auto;font-size:12.5px}
-#panel h3{margin:2px 0 6px;color:#fff}
-#panel .g{display:flex;align-items:center;gap:6px;margin:2px 0}
-#panel .bar{flex:1;height:7px;border-radius:4px;background:#101a30;overflow:hidden}
-#panel .bar i{display:block;height:100%;border-radius:4px}
-#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
-#panel input[type=range]{width:100%}
-#panel select{background:#0d1730;color:#cfe0ff;border:1px solid #2f4a86;border-radius:5px;padding:3px;font-size:12px;max-width:150px}
-#panel .stat{color:#8fa4c8}
-#msg{position:absolute;left:232px;top:42px;font-size:12px;color:#9ff0b6;text-shadow:0 1px 2px #000;white-space:pre-line;max-width:300px;transition:opacity .4s}
-#err{position:absolute;top:40px;left:35%;max-width:40%;display:none;background:#3b0d0d;border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:8px;font-size:12px;pointer-events:auto;white-space:pre-wrap;z-index:99}
-#modal{position:absolute;inset:0;background:rgba(3,6,14,.82);display:none;align-items:center;justify-content:center;pointer-events:auto}
-#mbox{width:640px;max-height:78%;overflow-y:auto;background:#0b1226;border:1px solid #3b5ba0;border-radius:12px;padding:16px;font-size:13px}
-#mbox h2{margin-top:0;color:#fff}
-#mbox .card{border:1px solid #22355f;border-radius:9px;padding:8px;margin:7px 0;background:#0e1730}
+.btn.gold{border-color:rgba(250,220,120,.7);color:#ffefc0;box-shadow:0 0 14px rgba(250,220,120,.25)}
+#env{position:absolute;right:10px;top:46px;width:238px;background:rgba(6,20,30,.82);border:1px solid rgba(90,220,230,.35);
+ border-radius:12px;padding:10px;font-size:12.5px;pointer-events:auto;backdrop-filter:blur(6px)}
+#env h3{margin:2px 0 6px;color:#9ff0d2;font-size:13px}
+#env label{display:block;margin:6px 0 2px;color:#a9d8e4}
+#env input[type=range]{width:100%}
+#env .val{float:right;color:#e8fff6}
+#msg{position:absolute;left:12px;top:46px;font-size:12.5px;color:#b8ffd8;text-shadow:0 1px 3px #000;max-width:340px;white-space:pre-line;transition:opacity .5s}
+#chartc{position:absolute;left:10px;bottom:52px;background:rgba(4,16,24,.6);border:1px solid rgba(90,220,230,.3);border-radius:8px;pointer-events:none}
+#molback{position:absolute;top:46px;left:12px;display:none}
+#modal{position:absolute;inset:0;background:rgba(2,10,16,.78);display:none;align-items:center;justify-content:center;pointer-events:auto}
+#mbox{width:660px;max-height:82%;overflow-y:auto;background:rgba(8,26,38,.97);border:1px solid rgba(100,230,240,.45);border-radius:14px;padding:16px;font-size:13px;box-shadow:0 0 40px rgba(60,220,220,.15)}
+#mbox h2{margin-top:0;color:#aef0e0}
+#mbox .card{border:1px solid rgba(80,180,200,.35);border-radius:10px;padding:8px;margin:7px 0;background:rgba(10,36,48,.6)}
+#mbox .card.sel{border-color:#7ef0e0;box-shadow:0 0 12px rgba(120,240,220,.25)}
+#mbox small{color:#9cc4d4}
+#mbox .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#err{position:absolute;top:44px;left:32%;max-width:44%;display:none;background:#3b0d0d;border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;z-index:99}
 .hidden{display:none!important}
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#24365f;border-radius:4px}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:rgba(80,180,200,.4);border-radius:4px}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c" width="1100" height="620"></canvas>
+<canvas id="c" width="1100" height="620"></canvas>
 <div id="ui">
- <div id="top"><b>🧬 Биолаборатория</b><span id="money"></span><span id="sci"></span><span id="day"></span><span id="count"></span>
-   <span style="flex:1"></span><button class="btn" onclick="saveG()">💾 Сохранить</button><button class="btn" onclick="if(confirm('Начать заново?'))newGame()">🌀 Новая игра</button></div>
- <div id="spec"></div><div id="msg"></div><div id="panel"></div><div id="err"></div>
- <div id="menu">
-   <button class="btn" onclick="viewLab()">🏛 Лаборатория</button>
-   <button class="btn" onclick="viewMicro()">🔬 Микроскоп</button>
-   <button class="btn gold" onclick="showCatalog()">🛒 Каталог образцов</button>
-   <button class="btn" onclick="showHybrid()">🧪 Гибридизация</button>
-   <button class="btn" onclick="showMissions()">📋 Заказы</button>
-   <button class="btn" onclick="showResearch()">📚 Исследования</button>
-   <button class="btn" onclick="publish()">📄 Издать статью</button>
+ <div id="top"><b>🧫 Микрокосм</b><span id="hday" class="v"></span><span id="hcount"></span><span id="ho2" class="v"></span><span id="hnut"></span><span id="hph" class="v"></span><span id="ht" class="v"></span>
+  <span style="flex:1"></span><span id="hsel" style="color:#9ff0d2"></span></div>
+ <div id="env">
+  <h3>🌡 Условия среды</h3>
+  <label>Освещённость <span class="val" id="vl"></span></label><input type="range" min="0" max="100" value="55" id="rl" oninput="env.light=+this.value;show()"><br>
+  <label>Температура <span class="val" id="vt"></span></label><input type="range" min="2" max="42" value="24" id="rt" oninput="env.temp=+this.value;show()"><br>
+  <label>pH <span class="val" id="vp"></span></label><input type="range" min="4" max="10" step="0.1" value="7" id="rp" oninput="env.phT=+this.value;show()"><br>
+  <label>О₂ растворённый <span class="val" id="vo"></span></label>
+  <div style="margin-top:8px">Питательная среда: <b id="vn"></b></div>
+  <button class="btn" style="width:100%;margin-top:6px" onclick="feed()">🧪 Подкормить средой (+40)</button>
+  <button class="btn" style="width:100%;margin-top:6px" onclick="antibiotic()">☠ Внести антибиотик</button>
  </div>
- <div id="hint">Выбери образец слева, кликни по его чашке на столе. Настрой среду ползунками справа — организм живо отреагирует.</div>
+ <div id="molback"><button class="btn" onclick="exitMol()">◀ Назад в водоём</button></div>
+ <div id="msg"></div>
+ <canvas id="chartc" width="230" height="92"></canvas>
+ <div id="menu">
+  <button class="btn" onclick="showSow()">🌱 Сеялка</button>
+  <button class="btn" onclick="enterMol()">🔬 Молекулярный уровень</button>
+  <button class="btn" onclick="showStats()">📊 Статистика</button>
+  <button class="btn" onclick="showHelp()">❔ Как играть</button>
+  <button class="btn" onclick="saveG()">💾 Сохранить</button>
+  <button class="btn" onclick="if(confirm('Залить новый водоём?'))newGame()">🌀 Новый водоём</button>
+ </div>
  <div id="modal"><div id="mbox"></div></div>
-</div></div>
+ <div id="err"></div>
+</div>
 <script>
 'use strict';
-window.onerror=function(m){var d=document.getElementById('err');d.style.display='block';d.textContent='⚠ Ошибка отрисовки: '+m;return false;};
+window.onerror=function(m){var d=document.getElementById('err');d.style.display='block';d.textContent='⚠ Ошибка: '+m;return false;};
 /* ================= ЯДРО ================= */
 const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
 const W=cvs.width,H=cvs.height;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const gauss=(d,w)=>Math.exp(-(d*d)/(2*w*w));
 const rnd=Math.random, RI=n=>Math.floor(rnd()*n);
-function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
-function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function txt(s,x,y,c,size,align){ctx.fillStyle=c||'#fff';ctx.font=((size||12)+'px Segoe UI');ctx.textAlign=align||'left';ctx.fillText(s,Math.round(x),Math.round(y));}
-function saveG(){try{localStorage.setItem('biolab_v1',JSON.stringify(G));toast('💾 Сохранено');}catch(e){}}
-function loadG(){try{const s=localStorage.getItem('biolab_v1');if(!s)return false;const d=JSON.parse(s);if(!d||!d.spec)return false;G=d;return true;}catch(e){return false;}}
-function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+' млн':n>=1e3?(n/1e3).toFixed(1)+' тыс':Math.floor(n);}
-
-/* ================ ВИДЫ И ГРУППЫ ================ */
-const GRP={
- bacteria:{n:'Бактерии',rate:.9,cap:1e8,med:['agar','broth'],col:'#67d0f8'},
- protozoa:{n:'Простейшие',rate:.45,cap:2e5,med:['water'],col:'#f8a0a0'},
- algae:{n:'Водоросли',rate:.6,cap:5e7,med:['water','agar'],col:'#8ef0a8'},
- fungi:{n:'Грибы',rate:.3,cap:2e6,med:['agar','bark'],col:'#f8c078'},
- moss:{n:'Мхи',rate:.11,cap:2000,med:['soil'],col:'#54e07a'},
- lichen:{n:'Лишайники',rate:.06,cap:800,med:['bark','soil'],col:'#dfe8f0'},
- fern:{n:'Папоротники',rate:.09,cap:1500,med:['soil'],col:'#38c060'}
-};
-const AQUATIC=['protozoa','algae'];
-const MED={agar:'агар',broth:'бульон',water:'водная среда',soil:'почва',bark:'субстрат коры'};
-const SPEC=[
- ['Кишечная палочка','bacteria',[55,55,50,60,80,20,10,60],90],
- ['Сенная палочка','bacteria',[60,60,55,55,70,35,10,50],80],
- ['Лактобацилла','bacteria',[45,50,82,40,65,15,5,50],110],
- ['Стрептококк','bacteria',[50,55,55,45,70,25,5,55],85],
- ['Клостридия столбняка','bacteria',[55,50,50,5,60,30,0,45],140],
- ['Синегнойная палочка','bacteria',[60,65,50,50,75,78,5,60],190],
- ['Амёба протей','protozoa',[50,50,55,40,55,10,5,55],120],
- ['Инфузория-туфелька','protozoa',[50,55,50,45,60,15,10,60],110],
- ['Эвглена зелёная','protozoa',[50,50,50,70,55,10,65,55],130],
- ['Волокс','protozoa',[45,45,50,75,45,10,70,50],160],
- ['Трубач','protozoa',[50,50,55,40,45,10,20,50],120],
- ['Хлорелла','algae',[55,55,55,70,75,15,80,55],100],
- ['Хламидомонада','algae',[50,55,55,65,70,15,75,55],95],
- ['Спирогира','algae',[45,55,50,60,55,10,75,50],105],
- ['Пиннулярия (диатомея)','algae',[45,60,60,60,50,20,70,45],150],
- ['Ностовок','algae',[55,60,50,55,60,25,65,50],140],
- ['Улотрикс','algae',[45,55,50,60,55,15,70,50],100],
- ['Дрожжи пивные','fungi',[55,50,50,40,70,25,10,60],110],
- ['Пеницилл','fungi',[45,55,60,45,60,40,5,55],130],
- ['Мукор (плесень)','fungi',[55,50,50,35,75,25,5,65],100],
- ['Аспергилл','fungi',[60,55,55,40,65,45,5,50],150],
- ['Кукушкин лён','moss',[40,65,45,55,45,25,60,40],180],
- ['Сфагнум','moss',[35,70,28,55,35,30,55,35],240],
- ['Мниум','moss',[40,60,45,50,45,25,55,40],160],
- ['Кладония','lichen',[30,75,25,50,30,55,50,30],320],
- ['Золотянка настенная','lichen',[45,60,70,55,25,60,55,30],300],
- ['Пармелия','lichen',[35,65,40,50,25,55,50,30],280],
- ['Щитовник мужской','fern',[40,55,45,45,35,20,60,35],260],
- ['Орляк обыкновенный','fern',[50,60,45,55,40,25,60,35],280],
- ['Кочедыжник женский','fern',[35,60,45,40,35,20,55,35],250]
-];
-const GENKEYS=[['heat','Термостойкость','#f87171'],['cold','Холодостойкость','#60a5fa'],['acid','Кислотоустойчивость','#f0abfc'],
- ['light','Светоустойчивость','#fde047'],['grow','Скорость роста','#7ef0b2'],['resist','Антибиотикоустойчивость','#c4b5fd'],
- ['photo','Фотосинтез','#6ee7b7'],['mut','Стабильность генома','#fbbf24']];
-const gname=k=>(GENKEYS.find(x=>x[0]===k)||['','',''])[1];
-
-/* ================ ИГРА ================ */
-let G=null,scene='lab',sel=0,t=0;
-function mkGenes(base,j){const g={};GENKEYS.forEach((e,i)=>g[e[0]]=clamp(base[i]+RI(j*2+1)-j,5,95));return g;}
-function newGame(){
- G={money:500,sci:0,day:1,dt:0,spec:[],sel:0,nextId:1,research:{},missions:[],catalog:[]};
- SPEC.forEach(s=>{const[grp,base,price]=s;const n=2+RI(2);
-   for(let i=0;i<n;i++)G.catalog.push({n:s[0]+' · штамм '+'ABCD'[i],grp:grp,genes:mkGenes(base,9),price:price+RI(40)});
- });
- G.catalog.sort((a,b)=>a.price-b.price);
- addSpec('Хлорелла','algae',mkGenes([55,55,55,70,75,15,80,55],6),1e3);
- addSpec('Кишечная палочка','bacteria',mkGenes([55,55,50,60,80,20,10,60],6),1e4);
- addSpec('Дрожжи пивные','fungi',mkGenes([55,50,50,40,70,25,10,60],6),2e3);
- rollMissions();
- toast('Лаборатория открыта! 3 стартовые культуры — кликни по чашке на столе.');
- refresh();
-}
-function addSpec(name,grp,genes,pop){
- const sp={id:G.nextId++,n:name,grp:grp,genes:genes,pop:pop,gen:1,hybrid:false,
-  cond:{temp:25,ph:7,light:50,medium:GRP[grp].med[0],ab:false},
-  infected:false,frozen:false,hue:RI(360),born:G.day};
- G.spec.push(sp);return sp;
-}
+const gauss=(x,m,w)=>Math.exp(-((x-m)*(x-m))/(2*w*w));
+function saveG(){try{localStorage.setItem('microcosm_v1',JSON.stringify({env:env,day:day,orgs:orgs.map(o=>({sp:o.sp,x:o.x,y:o.y,e:o.e,a:o.a,n:o.n||1})),selected:selSp}));toast('💾 Сохранено');}catch(e){}}
+function loadG(){try{const s=localStorage.getItem('microcosm_v1');if(!s)return false;const d=JSON.parse(s);if(!d||!d.orgs)return false;
+ env=d.env;day=d.day;selSp=d.selected||'chlamy';d.orgs.forEach(o=>orgs.push({sp:o.sp,x:o.x,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:o.e,a:o.a,n:o.n||1,age:0}));return true;}catch(e){return false;}}
 function toast(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=.25;},4500);}
-function sp(id){return G.spec.find(s=>s.id===id);}
-function populationValue(s){
- let v=60;GENKEYS.forEach(e=>v+=Math.max(0,s.genes[e[0]]-50)*3);
- v+=s.gen*25+(s.hybrid?80:0);return Math.floor(v);
+
+/* ================= ВИДЫ ================= */
+const SP={
+ bacillus:{n:'Бацилла (сенная палочка)',cls:'bacteria',r:10,speed:14,photo:0,resp:0.5,up:0.55,repE:60,rr:0.16,maxAge:100,optT:30,tw:9,optPH:6.6,pw:1.6,res:0.55,graph:'#ffe9a8',
+  desc:'Палочковидная бактерия. Питается растворённой органикой, делится бинарно — глядится под молекулярным уровнем.'},
+ chlamy:{n:'Хламидомонада',cls:'algae',r:9,speed:26,photo:2.2,resp:0.5,up:0.4,repE:70,rr:0.10,maxAge:140,optT:24,tw:8,optPH:7,pw:1.4,res:0.2,graph:'#7ef0b2',
+  desc:'Одноклеточная водоросль с двумя жгутиками. Фотосинтезирует, плывёт к свету.'},
+ chlorella:{n:'Хлорелла',cls:'algae',r:5,speed:4,photo:2.6,resp:0.32,up:0.35,repE:52,rr:0.18,maxAge:90,optT:26,tw:9,optPH:7.2,pw:1.5,res:0.2,graph:'#a8f07e',
+  desc:'Мелкий шарик-автотроф. Быстро плодится, но её выедает туфелька.'},
+ spiro:{n:'Спирогира',cls:'algae',r:7,speed:2,photo:2.4,resp:0.45,up:0.35,repE:78,rr:0.07,maxAge:200,optT:22,tw:7,optPH:7,pw:1.3,res:0.15,graph:'#b6ff6e',filament:true,
+  desc:'Нить из клеток со спиральным хлоропластом. Растёт, удлиняясь, потом делится.'},
+ diatom:{n:'Пиннулярия (диатомея)',cls:'algae',r:8,speed:3,photo:2.0,resp:0.4,up:0.35,repE:72,rr:0.06,maxAge:180,optT:18,tw:7,optPH:7.5,pw:1.2,res:0.3,graph:'#d8ecb0',chain:true,
+  desc:'Диатомея в кремниевом панцире. Образует цепочки, любит прохладную воду.'},
+ volvox:{n:'Вольвокс',cls:'algae',r:19,speed:9,photo:3.2,resp:0.8,up:0.5,repE:120,rr:0.05,maxAge:220,optT:24,tw:7,optPH:7.2,pw:1.2,res:0.2,graph:'#5ee0a0',colony:true,
+  desc:'Колониальная водоросль-шар из сотен клеток. Вершина фотосинтетиков.'},
+ euglena:{n:'Эвглена зелёная',cls:'mixo',r:12,speed:40,photo:1.7,resp:0.6,up:0.5,repE:80,rr:0.10,maxAge:140,optT:25,tw:8,optPH:6.8,pw:1.3,res:0.25,graph:'#c8f08e',pred:0.4,eats:['chlorella','bacillus'],
+  desc:'Миксотроф: и фотосинтезирует, и может проглотить добычу. Красный глазок ориентирует её по свету.'},
+ para:{n:'Инфузория-туфелька',cls:'protozoa',r:15,speed:34,photo:0,resp:0.9,up:0.6,repE:95,rr:0.09,maxAge:130,optT:24,tw:8,optPH:6.8,pw:1.4,res:0.1,graph:'#9fd8ff',pred:1,eats:['chlorella','chlamy','bacillus'],
+  desc:'Хищник-фильтратор. Покрыта ресничками, выедает водоросли и бактерий.'},
+ amoeba:{n:'Амёба протей',cls:'protozoa',r:14,speed:10,photo:0,resp:0.8,up:0.55,repE:90,rr:0.06,maxAge:160,optT:24,tw:9,optPH:6.9,pw:1.4,res:0.1,graph:'#cfe0ff',pred:1,eats:['diatom','chlorella','bacillus'],
+  desc:'Меняет форму ложноножками. Медленная, но прожорливая.'}
+};
+const SPKEYS=Object.keys(SP);
+
+/* ================= СОСТОЯНИЕ ================= */
+let env={light:55,temp:24,ph:7,phT:7,o2:8,nut:120};
+let orgs=[],parts=[],day=1,dayT=0,t=0,selSp='chlamy',scene='tank',mol=null,bokeh=[];
+const chart=document.getElementById('chartc'),cc=chart.getContext('2d');
+let hist=[];
+
+function newGame(){
+ env={light:55,temp:24,ph:7,phT:7,o2:8,nut:120};
+ orgs=[];parts=[];day=1;hist=[];scene='tank';
+ sow('chlamy',10);sow('chlorella',18);sow('spiro',5);sow('diatom',6);sow('bacillus',10);sow('para',4);sow('euglena',6);
+ for(let i=0;i<42;i++)bokeh.push({x:rnd()*W,y:rnd()*H,r:1+rnd()*7,a:0.04+rnd()*0.1,dx:(rnd()-0.5)*4,dy:(rnd()-0.5)*4});
+ toast('Водоём создан. Сей споры, меняй условия, наблюдай эволюцию численности. Клик по клетке — проба; кнопка «Молекулярный уровень» — внутрь клетки.');
 }
-/* ================ РОСТ ================ */
-function fitness(s){
- if(s.frozen)return 0;
- const g=s.genes,c=s.cond;
- const tempOpt=15+g.heat*0.35,tW=8+g.heat*0.05+g.cold*0.07;
- const phOpt=7-(g.acid-50)/16,pW=1.4+g.acid*0.012;
- const lightOpt=8+g.photo*0.8,lW=22+g.light*0.35;
- let f=gauss(c.temp-tempOpt,tW)*gauss(c.ph-phOpt,pW)*gauss(c.light-lightOpt,lW);
- f*=GRP[s.grp].med.includes(c.medium)?1:0.35;
- if(c.ab&&g.resist<60)f*=0.12;
- if(s.infected)f*=0.5;
- return f;
-}
-function tick(dt){
- if(!G)return;
- G.dt+=dt;while(G.dt>=24){G.dt-=24;G.day++;}
- for(const s of G.spec){
-  if(s.frozen)continue;
-  const f=fitness(s),gr=GRP[s.grp];
-  const rate=gr.rate*(G.research.photor?1.5:1);
-  s.pop+=s.pop*rate*(f-0.28)*(dt/24);
-  if(rnd()<0.03*dt/24&&!s.infected)s.pop*=0.995;
-  s.pop=Math.min(s.pop,gr.cap);
-  if(s.pop<1){s.dead=true;}
-  if(rnd()<0.02*dt/24*(G.research.sterile?0.3:1)&&!s.infected)s.infected=true;
-  if(rnd()<0.10*dt/24){const k=GENKEYS[RI(8)][0];s.genes[k]=clamp(s.genes[k]+(rnd()<.5?-1:1),5,95);}
+function sow(sp,n){for(let i=0;i<n;i++){const s=SP[sp];
+ orgs.push({sp:sp,x:rnd()*W,y:rnd()*H,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.7,a:0,n:s.filament?2:1,age:0});}
+ glowBurst();}
+function glowBurst(){for(let i=0;i<14;i++)parts.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*20,vy:(rnd()-.5)*20,r:4+rnd()*10,life:1.6,max:1.6,food:false});}
+
+/* ================= СИМУЛЯЦИЯ ================= */
+function photoEff(){return Math.pow(env.light/100,1.2);}
+function tempF(sp){return gauss(env.temp,sp.optT,sp.tw);}
+function phF(sp){return gauss(env.ph,sp.optPH,sp.pw);}
+function life(sp){return tempF(sp)*phF(sp);}
+function counts(){const c={};SPKEYS.forEach(k=>c[k]=0);orgs.forEach(o=>c[o.sp]++);return c;}
+
+function updateOrg(o,dt){
+ const s=SP[o.sp],f=life(s);
+ o.a+=dt;o.age+=dt;
+ // дефицит кислорода или экстремальный pH
+ let stress=1;
+ if(env.o2<2.5&&!s.photo)stress=0.25;
+ else if(env.o2<1)stress*=0.4;
+ if(Math.abs(env.ph-s.optPH)>2.6)stress*=0.45;
+ // прирост энергии
+ let gain=0;
+ if(s.photo)gain+=s.photo*photoEff()*f*dt;
+ if(s.pred&&s.eats){ // охота
+   let prey=null,pd=1e9;
+   for(const q of orgs){if(q===o||!s.eats.includes(q.sp))continue;
+     const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<pd){pd=d;prey=q;}}
+   if(prey&&pd<110){const dx=prey.x-o.x,dy=prey.y-o.y;
+     o.vx+=dx/pd*s.speed*1.2*dt;o.vy+=dy/pd*s.speed*1.2*dt;
+     if(pd<o.r+SP[prey.sp].r+2){prey.dead=true;o.e+=prey.e*0.8+SP[prey.sp].r*3;
+       parts.push({x:prey.x,y:prey.y,vx:0,vy:0,r:6,life:0.8,max:0.8,food:false});gain+=6;}}
  }
- const nd=G.spec.filter(s=>!s.dead);
- if(nd.length!==G.spec.length){toast('☠ Штамм погиб: слишком тяжёлые условия.');G.spec=nd;if(sel>=G.spec.length)sel=0;refresh();}
- checkMissions();
-}
-function checkMissions(){
- G.missions.forEach(m=>{if(!m.done&&m.c()){m.done=true;G.money+=m.r;toast('📋 Заказ выполнен: +'+m.r+' ₽');rollOneMission();refresh();}});
-}
-const MISSIONS=[
- ['Штамм с термостойкостью ≥ 80',()=>G.spec.some(s=>s.genes.heat>=80),300],
- ['Штамм с холодостойкостью ≥ 80',()=>G.spec.some(s=>s.genes.cold>=80),300],
- ['Популяция ≥ 1 000 000 особей',()=>G.spec.some(s=>s.pop>=1e6),250],
- ['Гибрид разных групп (3-е поколение+)',()=>G.spec.some(s=>s.hybrid&&s.gen>=3),450],
- ['Антибиотикоустойчивость ≥ 70',()=>G.spec.some(s=>s.genes.resist>=70),350],
- ['Кислотоустойчивость ≥ 85',()=>G.spec.some(s=>s.genes.acid>=85),350],
- ['10 видов в коллекции',()=>G.spec.length>=10,200],
- ['Потомок 5-го поколения',()=>G.spec.some(s=>s.gen>=5),400],
- ['Фотосинтез ≥ 90',()=>G.spec.some(s=>s.genes.photo>=90),380],
- ['Популяция ≥ 10 000 000',()=>G.spec.some(s=>s.pop>=1e7),450]
-];
-function rollOneMission(){const left=MISSIONS.filter(m=>!G.missions.some(x=>x.t===m[0]));
- if(!left.length)return;
- const m=left[RI(left.length)];
- G.missions=G.missions.filter(x=>!x.done).concat([{t:m[0],r:m[2],c:m[1],done:false}]);}
-function rollMissions(){G.missions=[];for(let i=0;i<3;i++)rollOneMission();}
-
-/* ================ ЭКСПЕРИМЕНТЫ ================ */
-function sow(){const s=G.spec[sel];const cost=Math.ceil(s.pop*0.05)+5;
- if(G.money<cost){toast('Нужно '+cost+' ₽ на питательную среду');return;}
- G.money-=cost;s.pop=Math.min(s.pop*1.35+50,GRP[s.grp].cap);toast('🧫 Посев: популяция +35%');refresh();}
-function stain(){const s=G.spec[sel];if(G.money<40){toast('Нужно 40 ₽ на красители');return;}
- G.money-=40;G.sci+=2;toast('🎨 Окрашивание: генофонд изучен (+2 науки)');refresh();}
-function mutagen(kind){
- if(!G.research.mutagen){toast('Сначала изучи «Мутагенез»');return;}
- const s=G.spec[sel];const cost={uv:60,chem:80,rad:120}[kind];
- if(G.money<cost){toast('Нужно '+cost+' ₽');return;}
- G.money-=cost;G.sci+=3;
- const k=GENKEYS[RI(8)][0];
- const d={uv:12,chem:10,rad:16}[kind]*(1-(s.genes.mut-50)/250);
- if(rnd()<0.12){s.pop*=0.6;toast('☢ Мутагенез: часть колонии погибла (-40%)');}
- else{s.genes[k]=clamp(Math.round(s.genes[k]+(rnd()<.5?-1:1)*d),5,95);toast('☢ Мутаген «'+{uv:'УФ',chem:'EMS',rad:'радиация'}[kind]+'»: ген «'+gname(k)+'» изменён');}
- refresh();}
-function stress(kind){
- const s=G.spec[sel];if(s.pop<10){toast('Слишком малая популяция');return;}
- const map={heat:['heat','термостойкость'],cold:['cold','холодостойкость'],acid:['acid','кислотоустойчивость'],
-  salt:['acid','солеустойчивость'],ab:['resist','антибиотикоустойчивость'],light:['light','светоустойчивость']};
- const e=map[kind];
- const mortal=clamp(0.5-s.genes[e[0]]/180,0.05,0.6);
- s.pop*=(1-mortal);s.genes[e[0]]=clamp(s.genes[e[0]]+RI(7)+2,5,95);G.sci+=5;
- toast('🧪 Стресс-тест («'+e[1]+'»): потери '+Math.round(mortal*100)+'%, выжившие устойчивее');refresh();}
-function selection(){
- if(!G.research.select){toast('Сначала изучи «Искусственный отбор»');return;}
- const s=G.spec[sel];if(s.pop<100){toast('Нужна популяция ≥ 100');return;}
- let bk=null,bv=-1;GENKEYS.forEach(e=>{if(s.genes[e[0]]>bv){bv=s.genes[e[0]];bk=e[0];}});
- s.pop*=0.75;s.genes[bk]=clamp(s.genes[bk]+6,5,95);
- toast('🌱 Отбор: ген «'+gname(bk)+'» усилен');refresh();}
-function cryo(){const s=G.spec[sel];if(!G.research.cryo){toast('Сначала изучи «Криокапсула»');return;}
- s.frozen=!s.frozen;toast(s.frozen?'❄ Образец законсервирован':'🔆 Образец разморожен');refresh();}
-function autoclave(){const s=G.spec[sel];if(!G.research.autoclave){toast('Сначала изучи «Автоклав»');return;}
- if(!s.infected){toast('Образец чист');return;}s.infected=false;toast('🔥 Автоклав: заражение уничтожено');refresh();}
-function centrifuge(){if(G.money<100){toast('Нужно 100 ₽');return;}
- G.money-=100;G.sci+=6;const s=G.spec[sel];s.pop*=0.9;toast('⚙ Центрифуга: выделена ДНК (+6 науки)');refresh();}
-function crispr(){
- if(!G.research.crispr){toast('Сначала изучи «CRISPR»');return;}
- const gi=+document.getElementById('cris_gene').value,delta=+document.getElementById('cris_val').value;
- const s=G.spec[sel],k=GENKEYS[gi][0];const cost=120+Math.abs(delta)*2;
- if(G.money<cost){toast('Нужно '+cost+' ₽');return;}
- G.money-=cost;s.genes[k]=clamp(s.genes[k]+delta,5,95);G.sci+=2;
- toast('🧬 CRISPR: ген «'+gname(k)+'» изменён на '+delta);closeModal();refresh();}
-function cross(){
- const A=sp(+document.getElementById('ha').value),B=sp(+document.getElementById('hb').value);
- if(!A||!B||A===B){toast('Выбери два разных образца');return;}
- if(!G.research.intergroup&&A.grp!==B.grp){toast('Межгрупповые гибриды запрещены — нужно исследование');return;}
- if(G.money<150){toast('Нужно 150 ₽');return;}
- G.money-=150;G.sci+=4;
- const sameGrp=A.grp===B.grp;
- const p=sameGrp?0.9:0.45;
- if(rnd()>p){toast('💔 Скрещивание не удалось ('+Math.round(p*100)+'% шанс)');closeModal();return;}
- const g={};GENKEYS.forEach(e=>{g[e[0]]=clamp(Math.round((A.genes[e[0]]+B.genes[e[0]])/2+(rnd()*24-12)),5,95);});
- const n1=A.n.split(' ')[0].slice(0,9),n2=(B.n.split(' ')[1]||B.n.split(' ')[0]).slice(-7);
- const child=addSpec(n1+'-'+n2,A.grp,g,120);
- child.gen=Math.max(A.gen,B.gen)+1;child.hybrid=!sameGrp;
- child.hue=Math.round(((A.hue+B.hue)/2+RI(40)-20)%360);
- toast('🎉 Гибрид «'+child.n+'» получен! Поколение '+child.gen);closeModal();refresh();select(G.spec.length-1);}
-function sell(){const s=G.spec[sel];const v=populationValue(s);G.money+=v;
- toast('💰 Штамм продан за '+v+' ₽');G.spec.splice(sel,1);if(sel>=G.spec.length)sel=0;refresh();}
-function buy(i){const c=G.catalog[i];if(G.money<c.price){toast('Не хватает денег');return;}
- G.money-=c.price;addSpec(c.n.split(' · ')[0]+' «'+c.n.split(' · ')[1]+'»',c.grp,Object.assign({},c.genes),500);
- toast('✅ Образец куплен и посеян');closeModal();refresh();}
-function buyEquip(i){const e=RESEARCH[i];if(G.research[e.k])return;
- if(G.sci<e.c){toast('Нужно '+e.c+' науки');return;}
- G.sci-=e.c;G.research[e.k]=true;toast('📚 Изучено: '+e.n);closeModal();refresh();}
-function publish(){if(G.sci<10){toast('Нужно минимум 10 науки');return;}
- G.money+=G.sci*4;toast('📄 Статья опубликована: +'+(G.sci*4)+' ₽');G.sci=0;refresh();}
-const RESEARCH=[
- {k:'sterile',n:'Стерильная камера',c:20,d:'Заражения втрое реже'},
- {k:'mutagen',n:'Мутагенез',c:25,d:'Открывает УФ/EMS/радиацию'},
- {k:'pcr',n:'ПЦР-секвенирование',c:35,d:'Точные гены видны сразу'},
- {k:'autoclave',n:'Автоклав',c:20,d:'Уничтожение заражений'},
- {k:'select',n:'Искусственный отбор',c:40,d:'Усиление лучшего гена'},
- {k:'cryo',n:'Криокапсула',c:30,d:'Консервация образцов'},
- {k:'photor',n:'Фотобиореактор',c:50,d:'Скорость роста ×1.5'},
- {k:'crispr',n:'CRISPR-Cas9',c:80,d:'Точечное редактирование генов'},
- {k:'intergroup',n:'Межгрупповые гибриды',c:100,d:'Скрещивание разных групп'}
-];
-
-/* ================ ПАНЕЛИ ================ */
-function closeModal(){document.getElementById('modal').style.display='none';}
-function openModal(html){document.getElementById('mbox').innerHTML=html+'<div style="text-align:right;margin-top:8px"><button class="btn" onclick="closeModal()">Закрыть</button></div>';document.getElementById('modal').style.display='flex';}
-function showCatalog(){let h='<h2>🛒 Каталог образцов ('+G.catalog.length+' позиций)</h2>';
- G.catalog.forEach((c,i)=>{h+='<div class="card"><b>'+c.n+'</b> <span class="tag" style="color:'+GRP[c.grp].col+'">'+GRP[c.grp].n+'</span><br>'+
-  '<span class="stat">жара '+c.genes.heat+' · холод '+c.genes.cold+' · кислота '+c.genes.acid+' · рост '+c.genes.grow+' · фотосинтез '+c.genes.photo+'</span><br>'+
-  '<button class="btn" onclick="buy('+i+')">Купить за '+c.price+' ₽</button></div>';});
- openModal(h);}
-function showHybrid(){const opts=G.spec.map(s=>'<option value="'+s.id+'">'+s.n+' ('+GRP[s.grp].n+', пок. '+s.gen+')</option>').join('');
- openModal('<h2>🧪 Гибридизация</h2><p>Потомок усредняет гены родителей и получает мутации. Шанс: одна группа — 90%, разные группы — 45% (после исследования).</p>'+
- '<div class="card">Родитель A:<br><select id="ha">'+opts+'</select><br><br>Родитель B:<br><select id="hb">'+opts+'</select><br><br>'+
- '<button class="btn gold" onclick="cross()">🧬 Скрестить (150 ₽)</button></div>');}
-function showMissions(){let h='<h2>📋 Заказы грантодателей</h2>';
- G.missions.forEach(m=>{h+='<div class="card">'+(m.done?'✅ ':'▫️ ')+m.t+' <b style="float:right;color:#7ef0b2">'+m.r+' ₽</b></div>';});
- openModal(h);}
-function showResearch(){let h='<h2>📚 Исследования (наука: '+Math.floor(G.sci)+')</h2>';
- RESEARCH.forEach((r,i)=>{const d=G.research[r.k];
-  h+='<div class="card"><b>'+r.n+'</b> <span class="stat">— '+r.d+'</span> '+(d?'<b style="color:#7ef0b2">✔</b>':'<button class="btn" onclick="buyEquip('+i+')">'+r.c+' науки</button>')+'</div>';});
- openModal(h);}
-function select(i){sel=i;refresh();}
-function viewLab(){scene='lab';refresh();}
-function viewMicro(){if(!G.spec.length)return;scene='micro';refresh();}
-
-function refresh(){
- if(!G)return;
- document.getElementById('money').innerHTML='<b>'+G.money+' ₽</b>';
- document.getElementById('sci').innerHTML='🔬 наука: <b>'+Math.floor(G.sci)+'</b>';
- document.getElementById('day').innerHTML='📅 день '+G.day;
- document.getElementById('count').innerHTML='📦 штаммов: '+G.spec.length;
- const el=document.getElementById('spec');
- el.innerHTML=G.spec.map((s,i)=>'<div class="s'+(i===sel?' sel':'')+'" onclick="select('+i+')">'+
-  '<b>'+s.n+'</b>'+(s.frozen?' ❄':'')+(s.infected?' 🦠':'')+'<br><span class="tag">'+GRP[s.grp].n+' · пок. '+s.gen+'</span><span style="color:'+GRP[s.grp].col+'">'+fmt(s.pop)+'</span></div>').join('')||'<i>Пусто. Загляни в каталог.</i>';
- const s=G.spec[sel],pn=document.getElementById('panel');
- if(!s){pn.innerHTML='<i>Выбери образец</i>';return;}
- if(scene==='lab'){pn.innerHTML='<i>Кликни по чашке Петри на столе, чтобы взять образец под микроскоп. Здесь видны те же ползунки — но для управления перейди в «Микроскоп».</i>';return;}
- const exact=G.research.pcr,rd=v=>exact?Math.round(v):Math.round(v/10)*10;
- const f=fitness(s);
- let bars=GENKEYS.map(e=>'<div class="g"><span style="width:150px;display:inline-block">'+e[1]+'</span><span class="bar"><i style="width:'+s.genes[e[0]]+'%;background:'+e[2]+'"></i></span><b>'+rd(s.genes[e[0]])+'</b></div>').join('');
- pn.innerHTML='<h3>'+s.n+'</h3><div class="stat">'+GRP[s.grp].n+' · поколение '+s.gen+(s.hybrid?' · гибрид':'')+'<br>'+
-  'Популяция: <b>'+fmt(s.pop)+'</b> из '+fmt(GRP[s.grp].cap)+'<br>Пригодность среды: <b style="color:'+(f>0.6?'#7ef0b2':f>0.3?'#fde047':'#f87171')+'">'+Math.round(f*100)+'%</b>'+
-  (s.infected?'<br><span style="color:#f87171">🦠 Заражение! Нужен автоклав</span>':'')+(s.frozen?'<br>❄ законсервирован':'')+'</div>'+
-  '<h3>Условия среды</h3>'+
-  'Температура: '+Math.round(s.cond.temp)+' °C<input type="range" min="0" max="60" value="'+s.cond.temp+'" oninput="G.spec[sel].cond.temp=+this.value;refresh()">'+
-  'pH: '+(+s.cond.ph).toFixed(1)+'<input type="range" min="0" max="14" step="0.5" value="'+s.cond.ph+'" oninput="G.spec[sel].cond.ph=+this.value;refresh()">'+
-  'Свет: '+Math.round(s.cond.light)+'%<input type="range" min="0" max="100" value="'+s.cond.light+'" oninput="G.spec[sel].cond.light=+this.value;refresh()">'+
-  '<div>Среда: <select onchange="G.spec[sel].cond.medium=this.value;refresh()">'+Object.keys(MED).map(m=>'<option value="'+m+'"'+(s.cond.medium===m?' selected':'')+'>'+MED[m]+'</option>').join('')+'</select> '+
-  '<label><input type="checkbox" onchange="G.spec[sel].cond.ab=this.checked;refresh()"> антибиотик</label></div>'+
-  '<h3>Геном'+(exact?' (ПЦР)':' (±10)')+'</h3>'+bars+
-  '<h3>Эксперименты</h3><div class="row">'+
-  '<button class="btn" onclick="sow()">🧫 Посев</button>'+
-  '<button class="btn" onclick="stain()">🎨 Окрашивание</button>'+
-  '<button class="btn" onclick="stress(\'heat\')">🔥 Жара</button>'+
-  '<button class="btn" onclick="stress(\'cold\')">🧊 Холод</button>'+
-  '<button class="btn" onclick="stress(\'acid\')">🧪 Кислота</button>'+
-  '<button class="btn" onclick="stress(\'salt\')">🧂 Соль</button>'+
-  '<button class="btn" onclick="stress(\'ab\')">💊 Антибиотик</button>'+
-  '<button class="btn" onclick="stress(\'light\')">☀ UV-свет</button>'+
-  '<button class="btn" onclick="mutagen(\'uv\')" '+(G.research.mutagen?'':'disabled')+'>☢ УФ</button>'+
-  '<button class="btn" onclick="mutagen(\'chem\')" '+(G.research.mutagen?'':'disabled')+'>☣ EMS</button>'+
-  '<button class="btn" onclick="mutagen(\'rad\')" '+(G.research.mutagen?'':'disabled')+'>💥 Радиация</button>'+
-  '<button class="btn" onclick="centrifuge()">⚙ Центрифуга</button>'+
-  '<button class="btn" onclick="selection()" '+(G.research.select?'':'disabled')+'>🌱 Отбор</button>'+
-  '<button class="btn" onclick="autoclave()" '+(G.research.autoclave?'':'disabled')+'>🔥 Автоклав</button>'+
-  '<button class="btn" onclick="cryo()" '+(G.research.cryo?'':'disabled')+'>❄ Крио</button>'+
-  '<button class="btn gold" onclick="showHybrid()">🧪 Скрестить</button>'+
-  '<button class="btn" onclick="sell()">💰 Продать ('+populationValue(s)+' ₽)</button></div>'+
-  (G.research.crispr?'<h3>🧬 CRISPR</h3><select id="cris_gene">'+GENKEYS.map((g,i)=>'<option value="'+i+'">'+g[1]+'</option>').join('')+'</select>'+
-  '<input type="range" min="-20" max="20" value="10" id="cris_val"><button class="btn" onclick="crispr()">Применить (120+ ₽)</button>':'');
-}
-
-/* ================ РЕНДЕР ================= */
-const DISHES=[]; // пересчитывается каждый кадр: {x,y,r,i}
-function drawCell(x,y,s,col,grp,phase){
- const px=x+Math.sin(phase)*4,py=y+Math.cos(phase*0.8)*3;
- if(grp==='bacteria'){
-  ctx.save();ctx.translate(px,py);ctx.rotate(phase*0.2);
-  const g=ctx.createRadialGradient(-s*0.3,-s*0.3,s*0.2,0,0,s*1.4);
-  g.addColorStop(0,'#ffffff');g.addColorStop(0.3,col);g.addColorStop(1,'rgba(0,0,0,0.55)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,s*1.5,s*0.6,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.ellipse(-s*0.5,-s*0.15,s*0.3,s*0.15,0,0,7);ctx.fill();
-  ctx.restore();
- }else if(grp==='protozoa'){
-  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(px+2,py+3,s*1.2,s*0.9,0,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(px-s*0.3,py-s*0.3,s*0.2,px,py,s*1.4);
-  g.addColorStop(0,'#fff5f5');g.addColorStop(0.35,col);g.addColorStop(1,'rgba(90,20,40,0.5)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(px,py,s*1.3,s*1.0,Math.sin(phase)*0.3,0,7);ctx.fill();
-  ctx.fillStyle='rgba(140,40,70,0.85)';ctx.beginPath();ctx.arc(px+s*0.35,py-s*0.15,s*0.3,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(px-s*0.4,py-s*0.3,s*0.2,0,7);ctx.fill();
- }else if(grp==='algae'){
-  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.arc(px+2,py+3,s,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(px-s*0.3,py-s*0.4,s*0.1,px,py,s*1.3);
-  g.addColorStop(0,'#eafff0');g.addColorStop(0.4,col);g.addColorStop(1,'rgba(10,60,30,0.6)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,s,0,7);ctx.fill();
-  ctx.fillStyle='rgba(30,140,70,0.8)';ctx.beginPath();ctx.arc(px+s*0.3,py+s*0.1,s*0.4,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(px-s*0.35,py-s*0.35,s*0.22,0,7);ctx.fill();
- }else if(grp==='fungi'){
-  ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineCap='round';
-  for(let i=0;i<4;i++){const a=i*1.6+Math.sin(phase)*0.5;
-   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*s*2.4,py+Math.sin(a)*s*2);ctx.stroke();}
-  ctx.fillStyle=col;
-  for(let i=0;i<3;i++){const a=i*2+Math.sin(phase)*0.5;
-   ctx.beginPath();ctx.arc(px+Math.cos(a)*s*2.4,py+Math.sin(a)*s*2,s*0.45,0,7);ctx.fill();}
- }else{ // мхи/лишайники/папоротники — росток
-  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(px,py+s);ctx.quadraticCurveTo(px-s,py-s,px,py-s*2);ctx.stroke();
-  ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py-s*2.1,s*0.5,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.beginPath();ctx.arc(px-1,py-s*2.2,s*0.2,0,7);ctx.fill();
+ // поглощение частиц и растворённого питания
+ gain+=s.up*tempF(s)*(env.nut/(env.nut+60))*3*dt;
+ // дыхание
+ let loss=s.resp*(0.55+0.9*tempF(s))*dt*(o.pred?1:1);
+ if(s.pred&&!env.light)loss*=1.2;
+ o.e+=(gain-loss)*stress;
+ if(gain>0)env.nut=Math.max(0,env.nut-gain*0.16);
+ // размер
+ o.r=s.r*(0.7+0.45*clamp(o.e/80,0,1.6));
+ // движение
+ if(s.pred!==1||!s.eats){
+  o.dir+=Math.sin(t*1.3+o.a*2)*0.8*dt;
+  if(s.photo&&env.light>10)o.dir+=(Math.PI/2-o.dir)*0.15*dt; // к свету вверх
+  o.vx+=Math.cos(o.dir)*s.speed*dt;o.vy+=Math.sin(o.dir)*s.speed*dt;
  }
+ o.vx*=0.985;o.vy*=0.985;
+ const sp2=s.speed;
+ const v=Math.hypot(o.vx,o.vy);if(v>sp2*1.6){o.vx*=sp2*1.6/v;o.vy*=sp2*1.6/v;}
+ o.x+=o.vx*dt;o.y+=o.vy*dt;
+ const m=26;
+ if(o.x<m){o.x=m;o.vx=Math.abs(o.vx);}if(o.x>W-m){o.x=W-m;o.vx=-Math.abs(o.vx);}
+ if(o.y<m){o.y=m;o.vy=Math.abs(o.vy);}if(o.y>H-m){o.y=H-m;o.vy=-Math.abs(o.vy);}
+ // деление
+ if(o.e>s.repE&&orgs.length<260&&rnd()<s.rr*dt*stress){
+   if(s.filament){o.n++;o.e-=s.repE*0.5;if(o.n>=6){o.n=3;orgs.push({sp:o.sp,x:o.x+8,y:o.y+8,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
+   else if(s.chain){o.n++;o.e-=s.repE*0.5;if(o.n>=4){o.n=2;orgs.push({sp:o.sp,x:o.x+10,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
+   else{o.e*=0.48;orgs.push({sp:o.sp,x:o.x+o.r,y:o.y,vx:-o.vx*0.4,vy:-o.vy*0.4,dir:o.dir+3.14,e:o.e,a:0,n:1,age:0});
+     parts.push({x:o.x,y:o.y,vx:0,vy:0,r:10,life:0.9,max:0.9,food:false});}
+ }
+ // смерть
+ if(o.e<=0||(o.age>s.maxAge&&rnd()<0.08*dt)){o.dead=true;
+   parts.push({x:o.x,y:o.y,vx:0,vy:0,r:o.r*0.8,life:1.2,max:1.2,food:false});}
 }
-function drawDish(x,y,r,s,selected){
- // тень
- ctx.fillStyle='rgba(0,0,0,0.55)';ctx.beginPath();ctx.ellipse(x+5,y+7,r*1.02,r*0.55,0,0,7);ctx.fill();
- // стекло
- const gr=ctx.createLinearGradient(x,y-r,y+r);
- gr.addColorStop(0,'#eef4fc');gr.addColorStop(0.5,'#c2d2e6');gr.addColorStop(1,'#8fa3bd');
- ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
- // среда
- const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#5fb6dd',soil:'#6b4f35',bark:'#8a6a45'}[s.cond.medium];
- ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(x,y,r*0.82,r*0.42,0,0,7);ctx.fill();
- // блик
- const g2=ctx.createRadialGradient(x-r*0.3,y-r*0.25,r*0.1,x,y,r);
- g2.addColorStop(0,'rgba(255,255,255,0.6)');g2.addColorStop(1,'rgba(255,255,255,0)');
- ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
- // организмы
- const n=Math.min(10,2+Math.log10(s.pop+1)*2.4);
- for(let i=0;i<n;i++){const a=i*2.4+t*0.5,rad=r*0.55*Math.sqrt((i+1)/n);
-  drawCell(x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.45,3+s.genes.grow*0.05,GRP[s.grp].col,s.grp,i+t);}
- // рамка выделения
- ctx.strokeStyle=selected?'#5b8ff0':'rgba(130,170,255,0.4)';ctx.lineWidth=selected?3.5:1.5;
- ctx.beginPath();ctx.ellipse(x,y,r*1.05,r*0.58,0,0,7);ctx.stroke();
- // подпись
- txt(s.n.slice(0,16),x,y+r*0.55+16,selected?'#ffffff':'#cfe0ff',12,'center');
- txt(GRP[s.grp].n+' · '+fmt(s.pop),x,y+r*0.55+30,'#8fa4c8',10,'center');
+function updateEnv(dt){
+ // pH дрейфует к цели + метаболизм
+ let photo=0,resp=0;
+ for(const o of orgs){const s=SP[o.sp],f=life(s);
+   if(s.photo)photo+=s.photo*photoEff()*f;
+   resp+=s.resp*(0.55+0.9*tempF(s));}
+ env.ph+=(env.phT-env.ph)*0.06*dt+(photo*0.0022-resp*0.0016)*dt;
+ env.ph=clamp(env.ph,3.5,10.5);
+ env.o2+=(photo*0.055-resp*0.03)*dt;env.o2=clamp(env.o2,0,20);
+ if(env.nut<=1&&rnd()<0.2*dt)env.nut+=0.5; // следы органики
+ // частицы-хлопья
+ const want=Math.round(env.nut/6);
+ if(parts.filter(p=>p.food).length<want&&rnd()<3*dt)
+   parts.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*8,vy:(rnd()-.5)*8,r:2.5+rnd()*5,life:60,max:60,food:true});
+ // поедание частиц
+ for(const p of parts){if(!p.food)continue;
+   for(const o of orgs){if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+8){p.life=0;o.e+=12;env.nut=Math.max(0,env.nut-2);break;}}}
+ // сутки
+ dayT+=dt;if(dayT>=24){dayT-=24;day++;}
+ // история для графика
+ histT+=dt;if(histT>1){histT=0;const c=counts();hist.push(c);if(hist.length>240)hist.shift();drawMiniChart();}
 }
-function renderLab(){
- DISHES.length=0;
- const g1=ctx.createLinearGradient(0,0,0,H);
- g1.addColorStop(0,'#16264a');g1.addColorStop(1,'#070b18');
- ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
- // === АКВАРИУМ ===
- const ax=245,ay=40,aw=510,ah=250;
- ctx.fillStyle='rgba(0,0,0,0.5)';rr(ax+8,ay+10,aw,ah,14);ctx.fill();
- // вода
- const wg=ctx.createLinearGradient(0,ay,0,ay+ah);
- wg.addColorStop(0,'#3f9fd8');wg.addColorStop(1,'#0a3a63');
- ctx.fillStyle=wg;rr(ax,ay,aw,ah,12);ctx.fill();
- // световые лучи
- ctx.save();rr(ax,ay,aw,ah,12);ctx.clip();
- ctx.fillStyle='rgba(255,255,255,0.06)';
- for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(ax+60+i*130,ay);ctx.lineTo(ax+110+i*130,ay);
-  ctx.lineTo(ax+40+i*130,ay+ah);ctx.lineTo(ax-20+i*130,ay+ah);ctx.fill();}
- // пузырьки
- for(let i=0;i<10;i++){const ph=(t*0.35+i*0.37)%1;
-  ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-ph))+')';
-  ctx.beginPath();ctx.arc(ax+40+i*48,ay+ah-10-ph*(ah-30),2+ph*3,0,7);ctx.fill();}
- // водоросли-декор
- ctx.strokeStyle='#0e5c33';ctx.lineWidth=4;ctx.lineCap='round';
- for(let i=0;i<6;i++){const bx=ax+40+i*85;
-  for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(bx,ay+ah);
-   ctx.quadraticCurveTo(bx+Math.sin(t*1.2+i+j)*12,ay+ah-14*(j+1),bx+Math.sin(t*1.2+i+j)*18,ay+ah-16-j*22);ctx.stroke();}}
- // гравий
- ctx.fillStyle='#6b5a44';ctx.beginPath();ctx.moveTo(ax,ay+ah);ctx.lineTo(ax,ay+ah-14);
- for(let i=0;i<=25;i++)ctx.lineTo(ax+i*aw/25,ay+ah-14-Math.sin(i*1.7)*5);
- ctx.lineTo(ax+aw,ay+ah);ctx.fill();
- // плавающие культуры водных видов
- const aquas=G.spec.filter(s=>AQUATIC.includes(s.grp));
- aquas.slice(0,4).forEach((s,si)=>{
-  const n=Math.min(5,2+Math.log10(s.pop+1)*1.5);
-  for(let i=0;i<n;i++){
-   const a=t*0.5+i*1.7+si*2;
-   const cx2=ax+70+((i*140+si*90+t*22)% (aw-140));
-   const cy2=ay+40+Math.sin(a)*55+si*20;
-   drawCell(cx2,cy2,7+s.genes.grow*0.08,GRP[s.grp].col,s.grp,a*2);}
- });
- ctx.restore();
- // рамка и крышка аквариума
- ctx.strokeStyle='#5b8ff0';ctx.lineWidth=4;rr(ax,ay,aw,ah,12);ctx.stroke();
- ctx.fillStyle='#26314f';ctx.fillRect(ax-6,ay-10,aw+12,12);
- txt('🌊 АКВАРИУМ · водные культуры: '+(aquas.length?aquas.map(s=>s.n.slice(0,10)).join(', '):'—'),ax+aw/2,ay-16,'#9fd8ff',12,'center');
- // === СТОЛ ===
- const ty=400;
- ctx.fillStyle='#2c3a63';ctx.fillRect(230,ty,540,22);
- const tg=ctx.createLinearGradient(0,ty,0,ty+22);tg.addColorStop(0,'#3a4a7d');tg.addColorStop(1,'#1c2745');
- ctx.fillStyle=tg;ctx.fillRect(230,ty,540,22);
- ctx.fillStyle='#141d38';ctx.fillRect(250,ty+22,30,140);ctx.fillRect(720,ty+22,30,140);
- // тень под столом
- ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(500,ty+168,290,16,0,0,7);ctx.fill();
- // === ЧАШКИ ПЕТРИ ===
- const list=G.spec.slice(0,8);
- list.forEach((s,i)=>{
-  const row=Math.floor(i/4),col=i%4;
-  const x=300+col*130,y=ty-(row?46:0);
-  const r=row?30:40;
-  drawDish(x,y,r,s,i===sel);
-  DISHES.push({x:x,y:y,r:r+12,i:i});
- });
- if(!list.length)txt('Каталог пуст — купи образцы в 🛒 Каталоге',500,ty-30,'#8fa4c8',14,'center');
- txt('👆 Клик по чашке — выбрать образец',500,ty+60,'#9fb4d8',12,'center');
- // микроорганизмы над столом для выбранного
- const s=G.spec[sel];
- if(s){txt('Выбран: '+s.n,500,ty+86,'#ffffff',13,'center');
-  drawCell(390,ty+112,10+s.genes.grow*0.15,GRP[s.grp].col,s.grp,t);
-  txt('пригодность среды: '+Math.round(fitness(s)*100)+'%',505,ty+116,fitness(s)>0.5?'#7ef0b2':'#f87171',12,'center');}
-}
-function renderMicro(){
- const s=G.spec[sel];if(!s){renderLab();return;}
- const col=GRP[s.grp].col;
- const g=ctx.createRadialGradient(W/2,H/2,60,W/2,H/2,W*0.6);
- g.addColorStop(0,'#14284a');g.addColorStop(1,'#04060c');
+let histT=0;
+
+/* ================= РЕНДЕР ВОДОЁМА ================= */
+function bgFill(a){
+ const g=ctx.createRadialGradient(W*0.45,H*0.45,60,W*0.45,H*0.45,W*0.75);
+ g.addColorStop(0,'rgba(8,42,52,'+a+')');g.addColorStop(0.55,'rgba(5,26,38,'+a+')');g.addColorStop(1,'rgba(2,10,16,'+a+')');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const lg=ctx.createRadialGradient(W*0.4,H*0.35,40,W*0.4,H*0.35,430);
- lg.addColorStop(0,'rgba(255,255,255,0.13)');lg.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(W/2,H/2-20);
- ctx.fillStyle='rgba(0,0,0,0.6)';ctx.beginPath();ctx.ellipse(10,26,290,210,0,0,7);ctx.fill();
- const dg=ctx.createRadialGradient(-60,-60,40,0,0,310);
- dg.addColorStop(0,'rgba(255,255,255,0.2)');dg.addColorStop(1,'rgba(255,255,255,0.03)');
- ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(0,0,290,210,0,0,7);ctx.fill();
- const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#4aa8d8',soil:'#5d4430',bark:'#7a5a3a'}[s.cond.medium];
- ctx.globalAlpha=0.55;ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(0,0,262,188,0,0,7);ctx.fill();ctx.globalAlpha=1;
- const N=Math.min(9,3+Math.log10(s.pop+1)*2);
- for(let i=0;i<N;i++){
-  const a=i*2.4+t*(0.2+s.genes.grow*0.004),rad=85+((i*53)%140);
-  drawCell(Math.cos(a)*rad,Math.sin(a)*rad*0.6,22+s.genes.grow*0.4,col,s.grp,a*2);
- }
- for(let i=0;i<6;i++){const ph=(t*0.4+i*1.7)%1;
-  ctx.fillStyle='rgba(255,255,255,'+(0.25*(1-ph))+')';
-  ctx.beginPath();ctx.arc(-190+i*75,110-ph*170,3+ph*4,0,7);ctx.fill();}
- ctx.strokeStyle='rgba(190,215,255,0.5)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,290,210,0,0,7);ctx.stroke();
- ctx.restore();
- const f=fitness(s);
- R(30,60,8,110,'#101a30');R(30,60+110*(1-f),8,110*f,'#7ef0b2');
- txt('пригодность '+Math.round(f*100)+'%',26,184,'#7ef0b2',11);
- txt('🌡 '+Math.round(s.cond.temp)+'°C   pH '+(+s.cond.ph).toFixed(1)+'   ☀ '+Math.round(s.cond.light)+'%   '+(s.cond.medium?MED[s.cond.medium]:''),W/2,44,'rgba(220,235,255,0.9)',14,'center');
- txt('🔬 '+s.n+' — поколение '+s.gen+(s.hybrid?' (гибрид)':''),W/2,H-44,'#cfe0ff',15,'center');
- txt('ползунки справа меняют среду: организм растёт или вымирает в реальном времени',W/2,H-22,'rgba(160,190,255,0.55)',11,'center');
 }
-/* ================ ЦИКЛ ================= */
+function glow(x,y,r,c){ctx.save();ctx.globalCompositeOperation='lighter';
+ const g=ctx.createRadialGradient(x,y,r*0.1,x,y,r);
+ g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();}
+function renderTank(){
+ bgFill(0.5);
+ // боке
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const b of bokeh){b.x+=b.dx*0.016;b.y+=b.dy*0.016;
+  if(b.x<-10)b.x=W+10;if(b.x>W+10)b.x=-10;if(b.y<-10)b.y=H+10;if(b.y>H+10)b.y=-10;
+  ctx.fillStyle='rgba(120,220,200,'+b.a+')';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();}
+ // светящееся облако питательной среды в центре
+ const inten=env.nut/400;
+ glow(W*0.5+Math.sin(t*0.3)*60,H*0.52+Math.cos(t*0.23)*40,260+Math.sin(t*0.8)*30,'rgba(190,255,90,'+(0.05+inten*0.22)+')');
+ glow(W*0.5+Math.cos(t*0.4)*80,H*0.5,170,'rgba(255,255,140,'+(0.03+inten*0.12)+')');
+ ctx.restore();
+ // частицы
+ for(const p of parts){
+  const k=p.life/p.max;
+  if(p.food){ctx.fillStyle='rgba(220,255,140,'+(0.5*k)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+    glow(p.x,p.y,p.r*4,'rgba(200,255,100,'+(0.25*k)+')');}
+  else{glow(p.x,p.y,p.r*5*(1.2-k),'rgba(160,255,220,'+(0.5*k)+')');}
+ }
+ // организмы
+ for(const o of orgs)drawOrg(o);
+ // виньетка
+ const v=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.85);
+ v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');
+ ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+
+/* ---- отрисовка видов ---- */
+function drawOrg(o){
+ const s=SP[o.sp];
+ ctx.save();ctx.translate(o.x,o.y);
+ glow(0,0,o.r*2.4,'rgba('+s.col+',0.22)');
+ const rot=Math.atan2(o.vy,o.vx);
+ if(s.cls==='bacteria')drawBac(o,rot);
+ else if(o.sp==='para')drawPara(o,rot);
+ else if(o.sp==='amoeba')drawAmoeba(o);
+ else if(o.sp==='euglena')drawEuglena(o,rot);
+ else if(o.sp==='chlamy')drawChlamy(o);
+ else if(o.sp==='chlorella')drawChlor(o);
+ else if(o.sp==='spiro')drawSpiro(o,rot);
+ else if(o.sp==='diatom')drawDiat(o,rot);
+ else if(o.sp==='volvox')drawVolvox(o);
+ if(selSp===o.sp){ctx.strokeStyle='rgba(140,255,240,0.5)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,0,o.r+6+Math.sin(t*3)*1.5,0,7);ctx.stroke();}
+ ctx.restore();
+}
+function cellBody(rx,ry,rim,fill){
+ const g=ctx.createLinearGradient(0,-ry,0,ry);
+ g.addColorStop(0,fill[0]);g.addColorStop(0.5,fill[1]);g.addColorStop(1,fill[2]);
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
+ ctx.strokeStyle=rim;ctx.lineWidth=1.6;ctx.stroke();
+}
+function drawPara(o,rot){
+ ctx.rotate(rot);
+ const rx=o.r,ry=o.r*0.62;
+ cellBody(rx,ry,'rgba(190,235,255,0.85)','rgba(150,200,240,0.34)','rgba(40,90,130,0.25)');
+ // реснички
+ ctx.strokeStyle='rgba(200,240,255,0.55)';ctx.lineWidth=1;
+ for(let i=0;i<30;i++){const a=i/30*6.283;
+  const px=Math.cos(a)*rx,py=Math.sin(a)*ry;
+  const nl=3+2*Math.sin(t*10+i*1.7);
+  const nx=Math.cos(a)*0.9,ny=Math.sin(a)*0.9;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+nx*nl,py+ny*nl);ctx.stroke();}
+ // борозда
+ ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(rx*0.3,0,ry*0.8,-0.6,0.6);ctx.stroke();
+ // вакуоли
+ const ph=(t*1.2)%1;
+ ctx.fillStyle='rgba(220,245,255,'+(0.35*(1-ph))+')';
+ ctx.beginPath();ctx.arc(rx*0.45,-ry*0.3,3+ph*3,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(-rx*0.4,ry*0.3,3+((ph+0.5)%1)*3,0,7);ctx.fill();
+ // ядро
+ ctx.fillStyle='rgba(80,120,200,0.55)';ctx.beginPath();ctx.ellipse(-rx*0.2,-ry*0.1,rx*0.22,ry*0.3,0,0,7);ctx.fill();
+}
+function drawAmoeba(o){
+ ctx.beginPath();
+ for(let i=0;i<=26;i++){const a=i/26*6.283;
+  const rr2=o.r*(1+0.3*Math.sin(a*3+t*2+o.a)+0.18*Math.sin(a*5-t*2.6));
+  const x=Math.cos(a)*rr2,y=Math.sin(a)*rr2;
+  i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+ ctx.closePath();
+ const g=ctx.createRadialGradient(-o.r*0.3,-o.r*0.3,4,0,0,o.r*1.3);
+ g.addColorStop(0,'rgba(230,240,255,0.5)');g.addColorStop(0.6,'rgba(170,200,235,0.28)');g.addColorStop(1,'rgba(90,130,180,0.12)');
+ ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(210,235,255,0.7)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle='rgba(70,110,190,0.6)';ctx.beginPath();ctx.arc(o.r*0.15,-o.r*0.1,o.r*0.26,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,230,180,0.5)';ctx.beginPath();ctx.arc(-o.r*0.4,o.r*0.25,o.r*0.14,0,7);ctx.fill();
+}
+function drawEuglena(o,rot){
+ ctx.rotate(rot);
+ const rx=o.r*1.45,ry=o.r*0.5;
+ cellBody(rx,ry,'rgba(200,255,210,0.8)','rgba(150,230,170,0.4)','rgba(40,110,70,0.25)');
+ // хлоропласты
+ ctx.fillStyle='rgba(60,200,90,0.75)';
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(-rx*0.6+i*rx*0.3,Math.sin(i*2+o.a)*ry*0.3,rx*0.12,ry*0.28,0.5,0,7);ctx.fill();}
+ // глазок
+ ctx.fillStyle='rgba(255,90,60,0.9)';ctx.beginPath();ctx.arc(rx*0.62,-ry*0.15,2.2,0,7);ctx.fill();
+ // жгутик
+ ctx.strokeStyle='rgba(220,255,230,0.75)';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.moveTo(rx*0.95,0);
+ for(let i=1;i<=8;i++){const xx=rx*0.95+i*6,yy=Math.sin(t*12+i*0.9)*4;
+  ctx.quadraticCurveTo(xx-3,yy*0.5,xx,yy);}
+ ctx.stroke();
+}
+function drawChlamy(o){
+ const r=o.r;
+ ctx.fillStyle='rgba(120,235,160,0.75)';ctx.beginPath();ctx.arc(0,0,r*0.72,0.4,2*Math.PI-0.4);ctx.arc(0,0,r*0.32,2*Math.PI-0.4,0.4,true);ctx.fill();
+ cellBody(r,r,'rgba(200,255,220,0.85)','rgba(140,235,160,0.3)','rgba(30,100,60,0.2)');
+ ctx.fillStyle='rgba(255,140,60,0.9)';ctx.beginPath();ctx.arc(r*0.35,-r*0.15,1.8,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(210,255,230,0.7)';ctx.lineWidth=1.4;
+ for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(0,-r*0.85);
+  for(let i=1;i<=5;i++)ctx.lineTo(sd*i*2.4,-r*0.85-i*4+Math.sin(t*14+i*1.4)*2.5);
+  ctx.stroke();}
+}
+function drawChlor(o){
+ const r=o.r;
+ ctx.fillStyle='rgba(40,160,60,0.8)';ctx.beginPath();ctx.arc(0,r*0.15,r*0.62,0.5,2*Math.PI-0.5);ctx.fill();
+ cellBody(r,r,'rgba(220,255,210,0.8)','rgba(150,240,140,0.35)','rgba(25,90,45,0.22)');
+ ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(-r*0.3,-r*0.3,r*0.25,0,7);ctx.fill();
+}
+function drawSpiro(o,rot){
+ ctx.rotate(rot);
+ for(let c=0;c<o.n;c++){
+  const cx=c*o.r*1.7-((o.n-1)*o.r*0.85);
+  cellBody(o.r*0.85,o.r*0.8,'rgba(210,255,200,0.75)','rgba(130,240,130,0.3)','rgba(30,100,55,0.2)');
+  // спиральный хлоропласт
+  ctx.strokeStyle='rgba(70,220,80,0.85)';ctx.lineWidth=3;
+  ctx.beginPath();
+  for(let i=0;i<=20;i++){const u=i/20*6.283*1.5+o.a;
+   ctx.lineTo(cx+Math.cos(u)*o.r*0.55,Math.sin(u)*o.r*0.55);}
+  ctx.stroke();
+  if(c<o.n-1){ctx.strokeStyle='rgba(220,255,210,0.5)';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(cx+o.r*0.85,0);ctx.lineTo(cx+o.r*1.7-o.r*0.85,0);ctx.stroke();}
+ }
+}
+function drawDiat(o,rot){
+ ctx.rotate(rot);
+ for(let c=0;c<o.n;c++){
+  const cx=-c*o.r*2.2;
+  const w=o.r*1.9,h=o.r*0.95;
+  ctx.fillStyle='rgba(225,238,255,0.3)';ctx.strokeStyle='rgba(230,245,255,0.8)';ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx-w/2+4,-h/2);ctx.lineTo(cx+w/2-4,-h/2);ctx.quadraticCurveTo(cx+w/2,-h/2,cx+w/2,0);
+  ctx.quadraticCurveTo(cx+w/2,h/2,cx+w/2-4,h/2);ctx.lineTo(cx-w/2+4,h/2);
+  ctx.quadraticCurveTo(cx-w/2,h/2,cx-w/2,0);ctx.quadraticCurveTo(cx-w/2,-h/2,cx-w/2+4,-h/2);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(190,215,240,0.55)';ctx.lineWidth=1;
+  for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(cx-w/2+i*w/6,-h/2+2);ctx.lineTo(cx-w/2+i*w/6,h/2-2);ctx.stroke();}
+  ctx.fillStyle='rgba(180,170,60,0.7)';
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(cx-w/4+i*w/4,0,w*0.09,h*0.32,0,0,7);ctx.fill();}
+  if(c<o.n-1){ctx.strokeStyle='rgba(230,245,255,0.5)';ctx.beginPath();ctx.moveTo(cx-w/2,0);ctx.lineTo(cx-w/2-4,0);ctx.stroke();}
+ }
+}
+function drawVolvox(o){
+ const r=o.r;
+ const g=ctx.createRadialGradient(-r*0.3,-r*0.3,4,0,0,r);
+ g.addColorStop(0,'rgba(190,255,200,0.4)');g.addColorStop(0.75,'rgba(100,220,130,0.22)');g.addColorStop(1,'rgba(40,120,70,0.1)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(190,255,210,0.75)';ctx.lineWidth=2;ctx.stroke();
+ for(let i=0;i<14;i++){const a=i/14*6.283+o.a*0.5;
+  const px=Math.cos(a)*r*0.78,py=Math.sin(a)*r*0.78;
+  ctx.fillStyle='rgba(120,255,150,0.8)';ctx.beginPath();ctx.arc(px,py,2.4,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(200,255,220,0.4)';ctx.beginPath();ctx.moveTo(px,py);
+  ctx.lineTo(px+Math.cos(a)*4+Math.sin(t*8+i)*2,py+Math.sin(a)*4);ctx.stroke();}
+ ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(-r*0.3,-r*0.35,r*0.2,0,7);ctx.fill();
+}
+function drawBac(o,rot){
+ ctx.rotate(rot);
+ const L=o.r*2.4,R2=o.r*0.5;
+ ctx.fillStyle='rgba(255,240,200,0.4)';ctx.strokeStyle='rgba(255,250,220,0.85)';ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.moveTo(-L/2+R2,-R2);ctx.lineTo(L/2-R2,-R2);ctx.quadraticCurveTo(L/2,-R2,L/2,0);
+ ctx.quadraticCurveTo(L/2,R2,L/2-R2,R2);ctx.lineTo(-L/2+R2,R2);
+ ctx.quadraticCurveTo(-L/2,R2,-L/2,0);ctx.quadraticCurveTo(-L/2,-R2,-L/2+R2,-R2);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(220,190,120,0.55)';ctx.beginPath();ctx.ellipse(0,0,L*0.3,R2*0.5,0.4,0,7);ctx.fill();
+ for(let i=0;i<8;i++){ctx.fillStyle='rgba(255,255,230,0.5)';
+  ctx.beginPath();ctx.arc(-L*0.3+((i*37)%L)*0.09,((i*53)%R2)-R2*0.4,1,0,7);ctx.fill();}
+}
+
+/* ================= МОЛЕКУЛЯРНЫЙ УРОВЕНЬ ================= */
+const MPHL=['Интерфаза — клетка растёт, ДНК удваивается','Профаза — хромосомы уплотняются, ядерная оболочка растворяется','Метафаза — хромосомы выстроились по экватору, веретено деления натянуто','Анафаза — сестринские хроматиды разъезжаются к полюсам','Телофаза — перетяжка мембраны, два новых ядра','Деление завершено: две дочерние клетки'];
+const MBPH=['Репликация — кольцевая ДНК удваивается','Копии ДНК расходятся к полюсам','Септация — формируется перегородка','Перетяжка — клетка делится надвое','Две дочерние клетки равного размера','Цикл замкнулся — клетки растут'];
+function enterMol(){
+ let org=null;
+ if(selSp)org=orgs.find(o=>o.sp===selSp);
+ if(!org)org=orgs[0];
+ if(!org){toast('В водоёме пусто — посей споры в 🌱 Сеялке');return;}
+ mol={sp:org.sp,t:0};scene='molecule';
+ document.getElementById('molback').style.display='block';
+ toast('Молекулярный уровень: '+SP[org.sp].n+'. Наблюдай деление клетки изнутри.');
+}
+function exitMol(){scene='tank';mol=null;document.getElementById('molback').style.display='none';}
+function molPhase(){const T=mol.t%26;
+ if(T<5)return 0;if(T<9)return 1;if(T<13)return 2;if(T<17)return 3;if(T<23)return 4;return 5;}
+function wavy(x,k){return Math.sin(x*k+t*2)*8;}
+function renderMol(){
+ const s=SP[mol.sp];
+ const bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#0a2c36');bg.addColorStop(1,'#04141c');
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R2=200;
+ const ph=molPhase();
+ ctx.save();ctx.translate(cx,cy);
+ // цитоплазма
+ const cyg=ctx.createRadialGradient(0,0,40,0,0,R2);
+ cyg.addColorStop(0,'rgba(60,120,140,0.5)');cyg.addColorStop(1,'rgba(20,50,70,0.15)');
+ if(ph<5){
+  let sq=1;if(ph===4){const p=(mol.t%26-17)/6;sq=1-p*0.3;}
+  ctx.save();ctx.scale(1,sq);
+  ctx.fillStyle=cyg;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.fill();
+  // мембрана (двойная)
+  ctx.strokeStyle='rgba(150,230,240,0.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(150,230,240,0.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R2-7,0,7);ctx.stroke();
+  // рибосомы
+  for(let i=0;i<40;i++){const a=i*2.4,b=R2*0.9*Math.sqrt((i%13)/13);
+   ctx.fillStyle='rgba(255,240,170,'+(0.25+0.2*Math.sin(t*3+i))+')';
+   ctx.beginPath();ctx.arc(Math.cos(a)*b,Math.sin(a)*b,2,0,7);ctx.fill();}
+  // митохондрии
+  for(let i=0;i<3;i++){const a=t*0.4+i*2.1;
+   ctx.save();ctx.translate(Math.cos(a)*R2*0.62,Math.sin(a)*R2*0.55);ctx.rotate(a);
+   ctx.fillStyle='rgba(255,150,120,0.55)';ctx.beginPath();ctx.ellipse(0,0,26,13,0,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(255,200,160,0.7)';ctx.lineWidth=2;
+   for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(-16,j*4);ctx.quadraticCurveTo(0,j*6,16,j*4);ctx.stroke();}
+   ctx.restore();}
+  if(s.cls!=='bacteria'){
+   // хлоропласты
+   for(let i=0;i<4;i++){const a=-t*0.3+i*1.7;
+    ctx.save();ctx.translate(Math.cos(a)*R2*0.55,Math.sin(a)*R2*0.6);ctx.rotate(a*2);
+    ctx.fillStyle='rgba(80,220,90,0.65)';ctx.beginPath();ctx.ellipse(0,0,24,14,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(40,160,60,0.8)';ctx.lineWidth=2.5;
+    for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-14,j*6);ctx.lineTo(14,j*6);ctx.stroke();}
+    ctx.restore();}
+   // вакуоли
+   for(let i=0;i<2;i++){const a=t*0.5+i*3;
+    ctx.fillStyle='rgba(180,230,255,0.3)';ctx.strokeStyle='rgba(200,240,255,0.5)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(Math.cos(a)*R2*0.35,Math.sin(a)*R2*0.3,20-i*5,0,7);ctx.fill();ctx.stroke();}
+  }
+  // ---- ядро/ДНК ----
+  if(s.cls==='bacteria'){
+   // нуклеоид: кольцевые петли
+   const p=ph===0?(mol.t%26)/5:1;
+   ctx.strokeStyle='rgba(255,220,150,0.85)';ctx.lineWidth=3;
+   ctx.beginPath();
+   for(let i=0;i<=40;i++){const u=i/40*6.283;
+    const rr2=(60+Math.sin(u*3+t)*12)*(ph===0?1:(ph===1?1-p*0.2:0.55));
+    ctx.lineTo(Math.cos(u)*rr2*1.4+Math.sin(u*2)*(ph>=1?40:0),Math.sin(u)*rr2);}
+   ctx.stroke();
+   if(ph>=2){const q=ph===2?(mol.t%26-9)/4:1;
+    ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(0,-R2*(1-q*0.5));ctx.lineTo(0,R2*(1-q*0.5));ctx.stroke();}
+  }else{
+   if(ph===0){
+    // ядро с ДНК-нитями
+    ctx.fillStyle='rgba(120,90,180,0.28)';ctx.strokeStyle='rgba(190,160,240,0.6)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,86,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(200,170,255,0.5)';ctx.beginPath();ctx.arc(10,-8,16,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,200,120,0.75)';ctx.lineWidth=2;
+    for(let k2=0;k2<6;k2++){ctx.beginPath();
+     for(let i=0;i<=30;i++){const xx=-60+i*4;
+      ctx.lineTo(xx,wavy(xx,0.05+k2*0.02));}
+     ctx.stroke();}
+   }else{
+    // веретено
+    ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1;
+    for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(0,-R2+14);
+     ctx.quadraticCurveTo((i-4)*30,0,(i-4)*12,R2-14);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(0,R2-14);ctx.quadraticCurveTo((i-4)*30,0,(i-4)*12,-R2+14);ctx.stroke();}
+    // хромосомы
+    for(let i=0;i<6;i++){
+     let x=CHR[i].x0,y=CHR[i].y0;
+     if(ph===1){const p=(mol.t%26-5)/4;x=CHR[i].x0*(1-p);y=CHR[i].y0*(1-p);}
+     if(ph>=2){x=0;y=CHR[i].y;}
+     if(ph===3){const p=(mol.t%26-13)/4;
+      x=(R2-30)*p*(i%2?1:-1);y=CHR[i].y*(1-p*0.7);}
+     if(ph===4){const p=(mol.t%26-17)/6;
+      x=(R2*0.45)*p*(i%2?1:-1);y=CHR[i].y*0.4;}
+     ctx.save();ctx.translate(x,y);
+     ctx.strokeStyle='rgba(120,200,255,0.9)';ctx.lineWidth=5;ctx.lineCap='round';
+     ctx.beginPath();ctx.moveTo(-9,-14);ctx.quadraticCurveTo(9,0,-9,14);ctx.stroke();
+     ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.arc(0,0,2.5,0,7);ctx.fill();
+     ctx.restore();}
+    // ядра при телофазе
+    if(ph===4){const p=(mol.t%26-17)/6;
+     ctx.fillStyle='rgba(120,90,180,'+(0.1+p*0.25)+')';
+     for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*R2*0.45,0,60,0,7);ctx.fill();}
+     // перетяжка
+     ctx.strokeStyle='rgba(255,255,255,'+(p*0.8)+')';ctx.lineWidth=4;
+     ctx.beginPath();ctx.moveTo(-4,-R2+8);ctx.quadraticCurveTo(0,0,-4,R2-8);ctx.stroke();}
+   }
+  }
+  ctx.restore();
+ }else{
+  // две дочерние клетки
+  const off=R2*0.72;
+  for(const sd of[-1,1]){
+   ctx.save();ctx.translate(sd*off,0);ctx.scale(0.72,0.72);
+   ctx.fillStyle=cyg;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(150,230,240,0.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(120,90,180,0.3)';ctx.beginPath();ctx.arc(0,0,60,0,7);ctx.fill();
+   if(s.cls!=='bacteria'){ctx.fillStyle='rgba(80,220,90,0.5)';
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(-40+i*40,40*Math.sin(i*2+sd),22,13,0,0,7);ctx.fill();}}
+   else{ctx.strokeStyle='rgba(255,220,150,0.7)';ctx.lineWidth=2.5;
+    ctx.beginPath();for(let i=0;i<=30;i++){const u=i/30*6.283;ctx.lineTo(Math.cos(u)*46,Math.sin(u)*34);}ctx.stroke();}
+   ctx.restore();}
+ }
+ ctx.restore();
+ // подписи
+ const labels=s.cls==='bacteria'?MBPH:MPHL;
+ txt2(labels[ph],W/2,H-66,'#cff3f2',15,'center');
+ txt2('🔬 '+s.n+' · поколение: смотрите, как деление копирует ДНК в две клетки',W/2,H-40,'rgba(160,220,230,0.8)',12,'center');
+ txt2('масштаб ×20 000 · фаза сменится автоматически',W/2,H-22,'rgba(140,190,210,0.55)',11,'center');
+}
+const CHR=[];for(let i=0;i<6;i++)CHR.push({x0:Math.sin(i*12.9)*70,y0:Math.sin(i*78.2)*55,y:(i-2.5)*26});
+
+/* ================= UI ================= */
+function txt2(s,x,y,c,size,align){ctx.fillStyle=c;ctx.font=(size||12)+'px Segoe UI';ctx.textAlign=align||'left';ctx.fillText(s,x,y);}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function openModal(h){document.getElementById('mbox').innerHTML=h+'<div style="text-align:right;margin-top:8px"><button class="btn" onclick="closeModal()">Закрыть</button></div>';document.getElementById('modal').style.display='flex';}
+function showSow(){
+ let h='<h2>🌱 Сеялка — посев спор и клеток</h2><small>Выбери вид и количество. Клетки появятся со вспышкой и начнут бороться за свет, питание и кислород.</small>';
+ SPKEYS.forEach(k=>{const s=SP[k];
+  h+='<div class="card"><span class="dot" style="background:rgb('+s.col+')"></span><b>'+s.n+'</b> <small>('+s.cls+')</small><br><small>'+s.desc+'</small><br>'+
+  '<input type="range" min="1" max="30" value="10" id="cnt_'+k+'" style="width:120px"> <span id="cn_'+k+'">10 шт</span> '+
+  '<button class="btn" onclick="sow(\''+k+'\',+document.getElementById(\'cnt_'+k+'\').value);closeModal()">Посеять</button></div>';});
+ h+='<script>function upd(k){document.getElementById("cn_"+k).textContent=document.getElementById("cnt_"+k).value+" шт"}<\/script>';
+ SPKEYS.forEach(k=>{h=h.replace('<span id="cn_'+k+'">10 шт</span>','<span id="cn_'+k+'">10 шт</span>');});
+ openModal(h);
+}
+function onSowSlide(k){document.getElementById('cn_'+k).textContent=document.getElementById('cnt_'+k).value+' шт';}
+function feed(){env.nut=Math.min(400,env.nut+40);glowBurst();toast('🧪 Среда обогащена: питательных веществ '+Math.round(env.nut)+' усл.ед.');}
+function antibiotic(){
+ let killed=0;
+ for(const o of orgs){const s=SP[o.sp];
+  if(rnd()>s.res){o.dead=true;killed++;}}
+ parts.length=0;
+ toast('☠ Антибиотик внесён. Погибло клеток: '+killed+'. Устойчивые виды (у бактерий резистентность выше) выжили.');
+}
+function showHelp(){
+ openModal('<h2>❔ Как играть</h2>'+
+ '<div class="card"><b>Суть.</b> Это живой водоём-симуляция. Каждая клетка — отдельный организм: потребляет питание, дышит, растёт и делится. Твоя задача — построить устойчивый баланс: автотрофы производят О₂ и биомассу из света, гетеротрофы её выедают.</div>'+
+ '<div class="card"><b>🌱 Сеялка</b> — засей споры. <b>Ползунки справа</b> — свет, температура, pH: у каждого вида своя норма (у диатомеи прохлада, у бациллы тепло).</div>'+
+ '<div class="card"><b>🧪 Подкормка</b> добавляет растворённую органику — по ней растут все, особенно бактерии и простейшие. Перекорм уронит pH и задушит водоём.</div>'+
+ '<div class="card"><b>🔬 Молекулярный уровень</b> — внутрь выбранной клетки: видишь митоз (или бинарное деление бактерии) с хромосомами, веретеном деления и перетяжкой.</div>'+
+ '<div class="card"><b>Клик по клетке</b> — проба: энергия, возраст, состояние. <b>📊 Статистика</b> — график численности: классические волны «хищник–жертва».</div>');
+}
+function showStats(){
+ const c=counts();
+ let h='<h2>📊 Статистика водоёма · день '+day+'</h2>';
+ h+='<canvas id="gch" width="600" height="240" style="background:rgba(4,14,20,.8);border-radius:8px"></canvas>';
+ SPKEYS.forEach(k=>{if(c[k])h+='<div class="card"><span class="dot" style="background:rgb('+SP[k].col+')"></span><b>'+SP[k].n+'</b>: '+c[k]+' клеток'+
+  ' · biomass: '+Math.round(c[k]*SP[k].r)+'</div>';});
+ h+='<div class="card">pH: '+env.ph.toFixed(2)+' · О₂: '+env.o2.toFixed(1)+' мг/л · питание: '+Math.round(env.nut)+'</div>';
+ openModal(h);
+ const g=document.getElementById('gch');if(g)drawGraph(g);
+}
+function drawGraph(g){
+ const g2=g.getContext('2d');g2.clearRect(0,0,g.width,g.height);
+ g2.fillStyle='rgba(4,14,20,.8)';g2.fillRect(0,0,g.width,g.height);
+ if(hist.length<2)return;
+ let mx=1;hist.forEach(c=>{SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0));});
+ const n=hist.length;
+ SPKEYS.forEach(k=>{
+  g2.strokeStyle=SP[k].graph;g2.lineWidth=2;g2.beginPath();
+  for(let i=0;i<n;i++){const x=i/(n-1)*g.width;const y=g.height-8-(hist[i][k]||0)/mx*(g.height-20);
+   i?g2.lineTo(x,y):g2.moveTo(x,y);}
+  g2.stroke();});
+ g2.fillStyle='rgba(200,240,250,0.8)';g2.font='11px Segoe UI';
+ g2.fillText('макс: '+Math.round(mx),8,14);
+}
+function drawMiniChart(){
+ cc.clearRect(0,0,230,92);
+ cc.fillStyle='rgba(4,16,24,.6)';cc.fillRect(0,0,230,92);
+ cc.strokeStyle='rgba(90,220,230,0.3)';cc.strokeRect(0.5,0.5,229,91);
+ if(hist.length<2)return;
+ let mx=1;hist.forEach(c=>{SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0));});
+ SPKEYS.forEach(k=>{if(!hist[hist.length-1][k])return;
+  cc.strokeStyle=SP[k].graph;cc.lineWidth=1.5;cc.beginPath();
+  for(let i=0;i<hist.length;i++){const x=i/(hist.length-1)*226+2;
+   const y=88-(hist[i][k]||0)/mx*78;
+   i?cc.lineTo(x,y):cc.moveTo(x,y);}
+  cc.stroke();});
+ cc.fillStyle='rgba(200,240,250,0.7)';cc.font='10px Segoe UI';
+ cc.fillText('численность по видам',8,12);
+}
+function showEnv(){const e=document.getElementById('env');e.classList.toggle('hidden');}
+function show(){
+ document.getElementById('vl').textContent=env.light+'%';
+ document.getElementById('vt').textContent=env.temp+'°C';
+ document.getElementById('vp').textContent=env.ph.toFixed(1);
+ document.getElementById('vo').textContent=env.o2.toFixed(1)+' мг/л';
+}
+function hud(){
+ const c=counts();
+ document.getElementById('hday').textContent='📅 день '+day;
+ document.getElementById('hcount').textContent='🦠 клеток: '+orgs.length;
+ document.getElementById('ho2').textContent='О₂ '+env.o2.toFixed(1);
+ document.getElementById('hnut').innerHTML='🧪 <b>'+Math.round(env.nut)+'</b>';
+ document.getElementById('hph').textContent='pH '+env.ph.toFixed(1);
+ document.getElementById('ht').textContent='🌡 '+env.temp+'°C ☀ '+env.light+'%';
+ document.getElementById('hsel').textContent=SP[selSp]?('выбран: '+SP[selSp].n):'';
+}
+/* клик по организму */
+cvs.addEventListener('click',e=>{
+ const r=cvs.getBoundingClientRect();
+ const mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+ if(scene!=='tank')return;
+ let best=null,bd=1e9;
+ for(const o of orgs){const d=Math.hypot(o.x-mx,o.y-my);if(d<o.r+12&&d<bd){bd=d;best=o;}}
+ if(best){selSp=best.sp;const s=SP[best.sp];
+  toast('🧫 Проба: '+s.n+'\nЭнергия: '+Math.round(best.e)+'/'+s.repE+' · возраст: '+Math.round(best.age)+' с'+(best.n>1?' · нитей в цепи: '+best.n:'')+'\nФормула пригодности: свет '+Math.round(photoEff()*100)+'% · t '+Math.round(tempF(s)*100)+'% · pH '+Math.round(phF(s)*100)+'%');}
+});
+
+/* ================= ЦИКЛ ================= */
 let last=0;
 function loop(ts){
  try{
   const dt=Math.min(0.05,(ts-last)/1000);last=ts;t+=dt;
-  tick(dt);
-  if(scene==='lab')renderLab();else renderMicro();
+  if(scene==='tank'){
+   for(const o of orgs)updateOrg(o,dt);
+   orgs=orgs.filter(o=>!o.dead);
+   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+   parts=parts.filter(p=>p.life>0);
+   updateEnv(dt);
+   renderTank();
+  }else if(scene==='molecule'){
+   mol.t+=dt;
+   bgFill(0.5);
+   renderMol();
+  }
+  hud();show();
  }catch(e){
-  const d=document.getElementById('err');d.style.display='block';
-  d.textContent='⚠ Ошибка отрисовки: '+e.message;
+  const d=document.getElementById('err');d.style.display='block';d.textContent='⚠ Ошибка: '+e.message;
  }
  requestAnimationFrame(loop);
 }
-cvs.addEventListener('click',e=>{
- const r=cvs.getBoundingClientRect();
- const mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
- if(scene!=='lab')return;
- for(const d of DISHES){if(Math.hypot(mx-d.x,my-d.y)<d.r+16){select(d.i);return;}}
-});
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 if(!loadG())newGame();
-refresh();
+show();
 requestAnimationFrame(loop);
 </script>
 </body>
