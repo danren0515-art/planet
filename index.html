@@ -5,44 +5,38 @@
 <title>Микрокосм: симуляция водоёма</title>
 <style>
 html,body{margin:0;height:100%;background:#02070b;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;color:#cfe6ee}
-#wrap{position:relative;width:100vw;height:100vh}
 #c{position:absolute;inset:0;width:100vw;height:100vh;background:#04121a;cursor:crosshair}
 #ui{position:absolute;inset:0;pointer-events:none}
 #top{position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;gap:16px;padding:0 14px;
  background:linear-gradient(rgba(4,20,28,.92),rgba(4,16,24,.75));border-bottom:1px solid rgba(80,200,220,.25);font-size:13px}
 #top b{color:#9ff0d2}
-#top .v{color:#bfe6f5}
 #menu{position:absolute;bottom:10px;left:10px;display:flex;gap:7px;flex-wrap:wrap;max-width:80%}
 .btn{pointer-events:auto;background:linear-gradient(rgba(14,44,58,.85),rgba(8,26,38,.85));border:1px solid rgba(90,220,230,.45);
- color:#cff3f2;font-size:12.5px;padding:6px 12px;border-radius:9px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px)}
-.btn:hover{background:rgba(30,90,110,.9);border-color:#7ef0e0;box-shadow:0 0 12px rgba(80,240,220,.35)}
-.btn:disabled{opacity:.35;cursor:default}
-.btn.gold{border-color:rgba(250,220,120,.7);color:#ffefc0;box-shadow:0 0 14px rgba(250,220,120,.25)}
+ color:#cff3f2;font-size:12.5px;padding:6px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+.btn:hover{background:rgba(30,90,110,.9);border-color:#7ef0e0}
 #env{position:absolute;right:10px;top:46px;width:238px;background:rgba(6,20,30,.82);border:1px solid rgba(90,220,230,.35);
- border-radius:12px;padding:10px;font-size:12.5px;pointer-events:auto;backdrop-filter:blur(6px)}
+ border-radius:12px;padding:10px;font-size:12.5px;pointer-events:auto}
 #env h3{margin:2px 0 6px;color:#9ff0d2;font-size:13px}
 #env label{display:block;margin:6px 0 2px;color:#a9d8e4}
 #env input[type=range]{width:100%}
 #env .val{float:right;color:#e8fff6}
 #msg{position:absolute;left:12px;top:46px;font-size:12.5px;color:#b8ffd8;text-shadow:0 1px 3px #000;max-width:340px;white-space:pre-line;transition:opacity .5s}
-#chartc{position:absolute;left:10px;bottom:52px;background:rgba(4,16,24,.6);border:1px solid rgba(90,220,230,.3);border-radius:8px;pointer-events:none}
+#chartc{position:absolute;left:10px;bottom:52px;border-radius:8px}
 #molback{position:absolute;top:46px;left:12px;display:none}
 #modal{position:absolute;inset:0;background:rgba(2,10,16,.78);display:none;align-items:center;justify-content:center;pointer-events:auto}
-#mbox{width:660px;max-height:82%;overflow-y:auto;background:rgba(8,26,38,.97);border:1px solid rgba(100,230,240,.45);border-radius:14px;padding:16px;font-size:13px;box-shadow:0 0 40px rgba(60,220,220,.15)}
+#mbox{width:660px;max-height:82%;overflow-y:auto;background:rgba(8,26,38,.97);border:1px solid rgba(100,230,240,.45);border-radius:14px;padding:16px;font-size:13px}
 #mbox h2{margin-top:0;color:#aef0e0}
 #mbox .card{border:1px solid rgba(80,180,200,.35);border-radius:10px;padding:8px;margin:7px 0;background:rgba(10,36,48,.6)}
-#mbox .card.sel{border-color:#7ef0e0;box-shadow:0 0 12px rgba(120,240,220,.25)}
 #mbox small{color:#9cc4d4}
-#mbox .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#mbox .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
 #err{position:absolute;top:44px;left:32%;max-width:44%;display:none;background:#3b0d0d;border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;z-index:99}
-.hidden{display:none!important}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:rgba(80,180,200,.4);border-radius:4px}
 </style>
 </head>
 <body>
 <canvas id="c" width="1100" height="620"></canvas>
 <div id="ui">
- <div id="top"><b>🧫 Микрокосм</b><span id="hday" class="v"></span><span id="hcount"></span><span id="ho2" class="v"></span><span id="hnut"></span><span id="hph" class="v"></span><span id="ht" class="v"></span>
+ <div id="top"><b>🧫 Микрокосм</b><span id="hday"></span><span id="hcount"></span><span id="ho2"></span><span id="hnut"></span><span id="hph"></span><span id="ht"></span>
   <span style="flex:1"></span><span id="hsel" style="color:#9ff0d2"></span></div>
  <div id="env">
   <h3>🌡 Условия среды</h3>
@@ -71,184 +65,165 @@ html,body{margin:0;height:100%;background:#02070b;overflow:hidden;font-family:'S
 <script>
 'use strict';
 window.onerror=function(m){var d=document.getElementById('err');d.style.display='block';d.textContent='⚠ Ошибка: '+m;return false;};
-/* ================= ЯДРО ================= */
 const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
 const W=cvs.width,H=cvs.height;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=Math.random, RI=n=>Math.floor(rnd()*n);
 const gauss=(x,m,w)=>Math.exp(-((x-m)*(x-m))/(2*w*w));
-function saveG(){try{localStorage.setItem('microcosm_v1',JSON.stringify({env:env,day:day,orgs:orgs.map(o=>({sp:o.sp,x:o.x,y:o.y,e:o.e,a:o.a,n:o.n||1})),selected:selSp}));toast('💾 Сохранено');}catch(e){}}
-function loadG(){try{const s=localStorage.getItem('microcosm_v1');if(!s)return false;const d=JSON.parse(s);if(!d||!d.orgs)return false;
- env=d.env;day=d.day;selSp=d.selected||'chlamy';d.orgs.forEach(o=>orgs.push({sp:o.sp,x:o.x,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:o.e,a:o.a,n:o.n||1,age:0}));return true;}catch(e){return false;}}
+function saveG(){try{localStorage.setItem('microcosm_v2',JSON.stringify({env:env,day:day,orgs:orgs.map(o=>({sp:o.sp,x:o.x,y:o.y,e:o.e,a:o.a,n:o.n||1}))}));toast('💾 Сохранено');}catch(e){}}
+function loadG(){try{const s=localStorage.getItem('microcosm_v2');if(!s)return false;const d=JSON.parse(s);
+ if(!d||!d.orgs||!d.env)return false;
+ orgs=d.orgs.filter(o=>SP[o.sp]).map(o=>({sp:o.sp,x:o.x,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:o.e,a:o.a,n:o.n||1,age:0}));
+ env=d.env;day=d.day;return true;}catch(e){return false;}}
 function toast(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=.25;},4500);}
 
-/* ================= ВИДЫ ================= */
+/* ---------- ВИДЫ: col теперь строка "r,g,b" ---------- */
 const SP={
- bacillus:{n:'Бацилла (сенная палочка)',cls:'bacteria',r:10,speed:14,photo:0,resp:0.5,up:0.55,repE:60,rr:0.16,maxAge:100,optT:30,tw:9,optPH:6.6,pw:1.6,res:0.55,graph:'#ffe9a8',
-  desc:'Палочковидная бактерия. Питается растворённой органикой, делится бинарно — глядится под молекулярным уровнем.'},
- chlamy:{n:'Хламидомонада',cls:'algae',r:9,speed:26,photo:2.2,resp:0.5,up:0.4,repE:70,rr:0.10,maxAge:140,optT:24,tw:8,optPH:7,pw:1.4,res:0.2,graph:'#7ef0b2',
-  desc:'Одноклеточная водоросль с двумя жгутиками. Фотосинтезирует, плывёт к свету.'},
- chlorella:{n:'Хлорелла',cls:'algae',r:5,speed:4,photo:2.6,resp:0.32,up:0.35,repE:52,rr:0.18,maxAge:90,optT:26,tw:9,optPH:7.2,pw:1.5,res:0.2,graph:'#a8f07e',
+ bacillus:{n:'Бацилла',cls:'bacteria',r:10,speed:14,photo:0,resp:0.5,up:0.55,repE:60,rr:0.16,maxAge:100,optT:30,tw:9,optPH:6.6,pw:1.6,res:0.55,col:'255,233,168',
+  desc:'Палочковидная бактерия. Питается растворённой органикой, делится бинарно.'},
+ chlamy:{n:'Хламидомонада',cls:'algae',r:9,speed:26,photo:2.2,resp:0.5,up:0.4,repE:70,rr:0.10,maxAge:140,optT:24,tw:8,optPH:7,pw:1.4,res:0.2,col:'126,240,178',
+  desc:'Одноклеточная водоросль с двумя жгутиками. Фотосинтезирует, тянется к свету.'},
+ chlorella:{n:'Хлорелла',cls:'algae',r:5,speed:4,photo:2.6,resp:0.32,up:0.35,repE:52,rr:0.18,maxAge:90,optT:26,tw:9,optPH:7.2,pw:1.5,res:0.2,col:'168,240,126',
   desc:'Мелкий шарик-автотроф. Быстро плодится, но её выедает туфелька.'},
- spiro:{n:'Спирогира',cls:'algae',r:7,speed:2,photo:2.4,resp:0.45,up:0.35,repE:78,rr:0.07,maxAge:200,optT:22,tw:7,optPH:7,pw:1.3,res:0.15,graph:'#b6ff6e',filament:true,
+ spiro:{n:'Спирогира',cls:'algae',r:7,speed:2,photo:2.4,resp:0.45,up:0.35,repE:78,rr:0.07,maxAge:200,optT:22,tw:7,optPH:7,pw:1.3,res:0.15,col:'182,255,110',filament:true,
   desc:'Нить из клеток со спиральным хлоропластом. Растёт, удлиняясь, потом делится.'},
- diatom:{n:'Пиннулярия (диатомея)',cls:'algae',r:8,speed:3,photo:2.0,resp:0.4,up:0.35,repE:72,rr:0.06,maxAge:180,optT:18,tw:7,optPH:7.5,pw:1.2,res:0.3,graph:'#d8ecb0',chain:true,
+ diatom:{n:'Пиннулярия (диатомея)',cls:'algae',r:8,speed:3,photo:2.0,resp:0.4,up:0.35,repE:72,rr:0.06,maxAge:180,optT:18,tw:7,optPH:7.5,pw:1.2,res:0.3,col:'216,236,176',chain:true,
   desc:'Диатомея в кремниевом панцире. Образует цепочки, любит прохладную воду.'},
- volvox:{n:'Вольвокс',cls:'algae',r:19,speed:9,photo:3.2,resp:0.8,up:0.5,repE:120,rr:0.05,maxAge:220,optT:24,tw:7,optPH:7.2,pw:1.2,res:0.2,graph:'#5ee0a0',colony:true,
+ volvox:{n:'Вольвокс',cls:'algae',r:19,speed:9,photo:3.2,resp:0.8,up:0.5,repE:120,rr:0.05,maxAge:220,optT:24,tw:7,optPH:7.2,pw:1.2,res:0.2,col:'94,224,160',colony:true,
   desc:'Колониальная водоросль-шар из сотен клеток. Вершина фотосинтетиков.'},
- euglena:{n:'Эвглена зелёная',cls:'mixo',r:12,speed:40,photo:1.7,resp:0.6,up:0.5,repE:80,rr:0.10,maxAge:140,optT:25,tw:8,optPH:6.8,pw:1.3,res:0.25,graph:'#c8f08e',pred:0.4,eats:['chlorella','bacillus'],
-  desc:'Миксотроф: и фотосинтезирует, и может проглотить добычу. Красный глазок ориентирует её по свету.'},
- para:{n:'Инфузория-туфелька',cls:'protozoa',r:15,speed:34,photo:0,resp:0.9,up:0.6,repE:95,rr:0.09,maxAge:130,optT:24,tw:8,optPH:6.8,pw:1.4,res:0.1,graph:'#9fd8ff',pred:1,eats:['chlorella','chlamy','bacillus'],
+ euglena:{n:'Эвглена зелёная',cls:'mixo',r:12,speed:40,photo:1.7,resp:0.6,up:0.5,repE:80,rr:0.10,maxAge:140,optT:25,tw:8,optPH:6.8,pw:1.3,res:0.25,col:'200,240,142',pred:0.4,eats:['chlorella','bacillus'],
+  desc:'Миксотроф: и фотосинтезирует, и может проглотить добычу. Красный глазок — светочувствительный.'},
+ para:{n:'Инфузория-туфелька',cls:'protozoa',r:15,speed:34,photo:0,resp:0.9,up:0.6,repE:95,rr:0.09,maxAge:130,optT:24,tw:8,optPH:6.8,pw:1.4,res:0.1,col:'159,216,255',pred:1,eats:['chlorella','chlamy','bacillus'],
   desc:'Хищник-фильтратор. Покрыта ресничками, выедает водоросли и бактерий.'},
- amoeba:{n:'Амёба протей',cls:'protozoa',r:14,speed:10,photo:0,resp:0.8,up:0.55,repE:90,rr:0.06,maxAge:160,optT:24,tw:9,optPH:6.9,pw:1.4,res:0.1,graph:'#cfe0ff',pred:1,eats:['diatom','chlorella','bacillus'],
+ amoeba:{n:'Амёба протей',cls:'protozoa',r:14,speed:10,photo:0,resp:0.8,up:0.55,repE:90,rr:0.06,maxAge:160,optT:24,tw:9,optPH:6.9,pw:1.4,res:0.1,col:'207,224,255',pred:1,eats:['diatom','chlorella','bacillus'],
   desc:'Меняет форму ложноножками. Медленная, но прожорливая.'}
 };
 const SPKEYS=Object.keys(SP);
 
-/* ================= СОСТОЯНИЕ ================= */
+/* ---------- СОСТОЯНИЕ ---------- */
 let env={light:55,temp:24,ph:7,phT:7,o2:8,nut:120};
-let orgs=[],parts=[],day=1,dayT=0,t=0,selSp='chlamy',scene='tank',mol=null,bokeh=[];
+let orgs=[],parts=[],day=1,dayT=0,t=0,selSp='chlamy',scene='tank',mol=null;
 const chart=document.getElementById('chartc'),cc=chart.getContext('2d');
-let hist=[];
+let hist=[],histT=0,bokeh=[];
 
 function newGame(){
  env={light:55,temp:24,ph:7,phT:7,o2:8,nut:120};
- orgs=[];parts=[];day=1;hist=[];scene='tank';
- sow('chlamy',10);sow('chlorella',18);sow('spiro',5);sow('diatom',6);sow('bacillus',10);sow('para',4);sow('euglena',6);
- for(let i=0;i<42;i++)bokeh.push({x:rnd()*W,y:rnd()*H,r:1+rnd()*7,a:0.04+rnd()*0.1,dx:(rnd()-0.5)*4,dy:(rnd()-0.5)*4});
- toast('Водоём создан. Сей споры, меняй условия, наблюдай эволюцию численности. Клик по клетке — проба; кнопка «Молекулярный уровень» — внутрь клетки.');
+ orgs=[];parts=[];day=1;hist=[];scene='tank';mol=null;
+ document.getElementById('molback').style.display='none';
+ sow('chlamy',10);sow('chlorella',18);sow('spiro',5);sow('diatom',6);
+ sow('bacillus',10);sow('para',4);sow('euglena',6);
+ bokeh=[];for(let i=0;i<42;i++)bokeh.push({x:rnd()*W,y:rnd()*H,r:1+rnd()*7,a:0.04+rnd()*0.1,dx:(rnd()-.5)*4,dy:(rnd()-.5)*4});
+ toast('Водоём создан. Сей споры, меняй условия, наблюдай баланс. Клик по клетке — проба.');
 }
-function sow(sp,n){for(let i=0;i<n;i++){const s=SP[sp];
- orgs.push({sp:sp,x:rnd()*W,y:rnd()*H,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.7,a:0,n:s.filament?2:1,age:0});}
+function sow(k,n){const s=SP[k];if(!s||!n)return;
+ for(let i=0;i<n;i++)orgs.push({sp:k,x:rnd()*W,y:rnd()*H,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.7,a:0,n:s.filament?2:1,age:0});
  glowBurst();}
 function glowBurst(){for(let i=0;i<14;i++)parts.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*20,vy:(rnd()-.5)*20,r:4+rnd()*10,life:1.6,max:1.6,food:false});}
 
-/* ================= СИМУЛЯЦИЯ ================= */
-function photoEff(){return Math.pow(env.light/100,1.2);}
-function tempF(sp){return gauss(env.temp,sp.optT,sp.tw);}
-function phF(sp){return gauss(env.ph,sp.optPH,sp.pw);}
-function life(sp){return tempF(sp)*phF(sp);}
+/* ---------- СИМУЛЯЦИЯ ---------- */
+const photoEff=()=>Math.pow(env.light/100,1.2);
+const tempF=s=>gauss(env.temp,s.optT,s.tw);
+const phF=s=>gauss(env.ph,s.optPH,s.pw);
+const life=s=>tempF(s)*phF(s);
 function counts(){const c={};SPKEYS.forEach(k=>c[k]=0);orgs.forEach(o=>c[o.sp]++);return c;}
 
 function updateOrg(o,dt){
  const s=SP[o.sp],f=life(s);
  o.a+=dt;o.age+=dt;
- // дефицит кислорода или экстремальный pH
  let stress=1;
  if(env.o2<2.5&&!s.photo)stress=0.25;
- else if(env.o2<1)stress*=0.4;
+ if(env.o2<1)stress*=0.4;
  if(Math.abs(env.ph-s.optPH)>2.6)stress*=0.45;
- // прирост энергии
  let gain=0;
  if(s.photo)gain+=s.photo*photoEff()*f*dt;
- if(s.pred&&s.eats){ // охота
-   let prey=null,pd=1e9;
-   for(const q of orgs){if(q===o||!s.eats.includes(q.sp))continue;
-     const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<pd){pd=d;prey=q;}}
-   if(prey&&pd<110){const dx=prey.x-o.x,dy=prey.y-o.y;
-     o.vx+=dx/pd*s.speed*1.2*dt;o.vy+=dy/pd*s.speed*1.2*dt;
-     if(pd<o.r+SP[prey.sp].r+2){prey.dead=true;o.e+=prey.e*0.8+SP[prey.sp].r*3;
-       parts.push({x:prey.x,y:prey.y,vx:0,vy:0,r:6,life:0.8,max:0.8,food:false});gain+=6;}}
+ if(s.pred&&s.eats){
+  let prey=null,pd=1e9;
+  for(const q of orgs){if(q===o||!s.eats.includes(q.sp))continue;
+   const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<pd){pd=d;prey=q;}}
+  if(prey&&pd<110){
+   o.vx+=(prey.x-o.x)/pd*s.speed*1.2*dt;o.vy+=(prey.y-o.y)/pd*s.speed*1.2*dt;
+   if(pd<o.r+SP[prey.sp].r+2){prey.dead=true;o.e+=prey.e*0.8+SP[prey.sp].r*3;
+    parts.push({x:prey.x,y:prey.y,vx:0,vy:0,r:6,life:0.8,max:0.8,food:false});gain+=6;}}
  }
- // поглощение частиц и растворённого питания
  gain+=s.up*tempF(s)*(env.nut/(env.nut+60))*3*dt;
- // дыхание
- let loss=s.resp*(0.55+0.9*tempF(s))*dt*(o.pred?1:1);
- if(s.pred&&!env.light)loss*=1.2;
+ const loss=s.resp*(0.55+0.9*tempF(s))*dt;
  o.e+=(gain-loss)*stress;
  if(gain>0)env.nut=Math.max(0,env.nut-gain*0.16);
- // размер
  o.r=s.r*(0.7+0.45*clamp(o.e/80,0,1.6));
- // движение
- if(s.pred!==1||!s.eats){
+ if(!(s.pred===1&&s.eats)){
   o.dir+=Math.sin(t*1.3+o.a*2)*0.8*dt;
-  if(s.photo&&env.light>10)o.dir+=(Math.PI/2-o.dir)*0.15*dt; // к свету вверх
+  if(s.photo&&env.light>10)o.dir+=(Math.PI/2-o.dir)*0.15*dt;
   o.vx+=Math.cos(o.dir)*s.speed*dt;o.vy+=Math.sin(o.dir)*s.speed*dt;
  }
  o.vx*=0.985;o.vy*=0.985;
- const sp2=s.speed;
- const v=Math.hypot(o.vx,o.vy);if(v>sp2*1.6){o.vx*=sp2*1.6/v;o.vy*=sp2*1.6/v;}
+ const v=Math.hypot(o.vx,o.vy),cap=s.speed*1.6;
+ if(v>cap){o.vx*=cap/v;o.vy*=cap/v;}
  o.x+=o.vx*dt;o.y+=o.vy*dt;
  const m=26;
  if(o.x<m){o.x=m;o.vx=Math.abs(o.vx);}if(o.x>W-m){o.x=W-m;o.vx=-Math.abs(o.vx);}
  if(o.y<m){o.y=m;o.vy=Math.abs(o.vy);}if(o.y>H-m){o.y=H-m;o.vy=-Math.abs(o.vy);}
- // деление
  if(o.e>s.repE&&orgs.length<260&&rnd()<s.rr*dt*stress){
-   if(s.filament){o.n++;o.e-=s.repE*0.5;if(o.n>=6){o.n=3;orgs.push({sp:o.sp,x:o.x+8,y:o.y+8,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
-   else if(s.chain){o.n++;o.e-=s.repE*0.5;if(o.n>=4){o.n=2;orgs.push({sp:o.sp,x:o.x+10,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
-   else{o.e*=0.48;orgs.push({sp:o.sp,x:o.x+o.r,y:o.y,vx:-o.vx*0.4,vy:-o.vy*0.4,dir:o.dir+3.14,e:o.e,a:0,n:1,age:0});
-     parts.push({x:o.x,y:o.y,vx:0,vy:0,r:10,life:0.9,max:0.9,food:false});}
+  if(s.filament){o.n++;o.e-=s.repE*0.5;
+   if(o.n>=6){o.n=3;orgs.push({sp:o.sp,x:o.x+8,y:o.y+8,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
+  else if(s.chain){o.n++;o.e-=s.repE*0.5;
+   if(o.n>=4){o.n=2;orgs.push({sp:o.sp,x:o.x+10,y:o.y,vx:0,vy:0,dir:rnd()*6.28,e:s.repE*0.5,a:0,n:2,age:0});}}
+  else{o.e*=0.48;
+   orgs.push({sp:o.sp,x:o.x+o.r,y:o.y,vx:-o.vx*0.4,vy:-o.vy*0.4,dir:o.dir+3.14,e:o.e,a:0,n:1,age:0});
+   parts.push({x:o.x,y:o.y,vx:0,vy:0,r:10,life:0.9,max:0.9,food:false});}
  }
- // смерть
  if(o.e<=0||(o.age>s.maxAge&&rnd()<0.08*dt)){o.dead=true;
-   parts.push({x:o.x,y:o.y,vx:0,vy:0,r:o.r*0.8,life:1.2,max:1.2,food:false});}
+  parts.push({x:o.x,y:o.y,vx:0,vy:0,r:o.r*0.8,life:1.2,max:1.2,food:false});}
 }
 function updateEnv(dt){
- // pH дрейфует к цели + метаболизм
  let photo=0,resp=0;
  for(const o of orgs){const s=SP[o.sp],f=life(s);
-   if(s.photo)photo+=s.photo*photoEff()*f;
-   resp+=s.resp*(0.55+0.9*tempF(s));}
+  if(s.photo)photo+=s.photo*photoEff()*f;
+  resp+=s.resp*(0.55+0.9*tempF(s));}
  env.ph+=(env.phT-env.ph)*0.06*dt+(photo*0.0022-resp*0.0016)*dt;
  env.ph=clamp(env.ph,3.5,10.5);
- env.o2+=(photo*0.055-resp*0.03)*dt;env.o2=clamp(env.o2,0,20);
- if(env.nut<=1&&rnd()<0.2*dt)env.nut+=0.5; // следы органики
- // частицы-хлопья
+ env.o2=clamp(env.o2+(photo*0.055-resp*0.03)*dt,0,20);
  const want=Math.round(env.nut/6);
- if(parts.filter(p=>p.food).length<want&&rnd()<3*dt)
-   parts.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*8,vy:(rnd()-.5)*8,r:2.5+rnd()*5,life:60,max:60,food:true});
- // поедание частиц
+ let foodN=0;for(const p of parts)if(p.food)foodN++;
+ if(foodN<want&&rnd()<3*dt)parts.push({x:rnd()*W,y:rnd()*H,vx:(rnd()-.5)*8,vy:(rnd()-.5)*8,r:2.5+rnd()*5,life:60,max:60,food:true});
  for(const p of parts){if(!p.food)continue;
-   for(const o of orgs){if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+8){p.life=0;o.e+=12;env.nut=Math.max(0,env.nut-2);break;}}}
- // сутки
+  for(const o of orgs){if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+8){p.life=0;o.e+=12;env.nut=Math.max(0,env.nut-2);break;}}}
  dayT+=dt;if(dayT>=24){dayT-=24;day++;}
- // история для графика
- histT+=dt;if(histT>1){histT=0;const c=counts();hist.push(c);if(hist.length>240)hist.shift();drawMiniChart();}
+ histT+=dt;if(histT>1){histT=0;hist.push(counts());if(hist.length>240)hist.shift();drawMiniChart();}
 }
-let histT=0;
 
-/* ================= РЕНДЕР ВОДОЁМА ================= */
-function bgFill(a){
- const g=ctx.createRadialGradient(W*0.45,H*0.45,60,W*0.45,H*0.45,W*0.75);
- g.addColorStop(0,'rgba(8,42,52,'+a+')');g.addColorStop(0.55,'rgba(5,26,38,'+a+')');g.addColorStop(1,'rgba(2,10,16,'+a+')');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-}
-function glow(x,y,r,c){ctx.save();ctx.globalCompositeOperation='lighter';
+/* ---------- РЕНДЕР ---------- */
+function bg(){const g=ctx.createRadialGradient(W*0.45,H*0.45,60,W*0.45,H*0.45,W*0.75);
+ g.addColorStop(0,'#082a34');g.addColorStop(0.55,'#051a26');g.addColorStop(1,'#020a10');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function glow(x,y,r,col,alpha){ // безопасное свечение: col='r,g,b'
+ const c='rgba('+col+','+alpha+')';
  const g=ctx.createRadialGradient(x,y,r*0.1,x,y,r);
  g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.save();ctx.globalCompositeOperation='lighter';
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();}
 function renderTank(){
- bgFill(0.5);
- // боке
+ bg();
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(const b of bokeh){b.x+=b.dx*0.016;b.y+=b.dy*0.016;
   if(b.x<-10)b.x=W+10;if(b.x>W+10)b.x=-10;if(b.y<-10)b.y=H+10;if(b.y>H+10)b.y=-10;
   ctx.fillStyle='rgba(120,220,200,'+b.a+')';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();}
- // светящееся облако питательной среды в центре
- const inten=env.nut/400;
- glow(W*0.5+Math.sin(t*0.3)*60,H*0.52+Math.cos(t*0.23)*40,260+Math.sin(t*0.8)*30,'rgba(190,255,90,'+(0.05+inten*0.22)+')');
- glow(W*0.5+Math.cos(t*0.4)*80,H*0.5,170,'rgba(255,255,140,'+(0.03+inten*0.12)+')');
+ const inten=clamp(env.nut/400,0,1);
+ glow(W*0.5+Math.sin(t*0.3)*60,H*0.52+Math.cos(t*0.23)*40,260+Math.sin(t*0.8)*30,'190,255,90',0.05+inten*0.22);
+ glow(W*0.5+Math.cos(t*0.4)*80,H*0.5,170,'255,255,140',0.03+inten*0.12);
  ctx.restore();
- // частицы
- for(const p of parts){
-  const k=p.life/p.max;
+ for(const p of parts){const k=p.life/p.max;
   if(p.food){ctx.fillStyle='rgba(220,255,140,'+(0.5*k)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
-    glow(p.x,p.y,p.r*4,'rgba(200,255,100,'+(0.25*k)+')');}
-  else{glow(p.x,p.y,p.r*5*(1.2-k),'rgba(160,255,220,'+(0.5*k)+')');}
- }
- // организмы
+   glow(p.x,p.y,p.r*4,'200,255,100',0.25*k);}
+  else glow(p.x,p.y,p.r*5*(1.2-k),'160,255,220',0.5*k);}
  for(const o of orgs)drawOrg(o);
- // виньетка
  const v=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.85);
  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');
  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
 }
-
-/* ---- отрисовка видов ---- */
 function drawOrg(o){
- const s=SP[o.sp];
+ const s=SP[o.sp];if(!s)return;
  ctx.save();ctx.translate(o.x,o.y);
- glow(0,0,o.r*2.4,'rgba('+s.col+',0.22)');
+ glow(0,0,o.r*2.4,s.col,0.22);
  const rot=Math.atan2(o.vy,o.vx);
  if(s.cls==='bacteria')drawBac(o,rot);
  else if(o.sp==='para')drawPara(o,rot);
@@ -263,9 +238,9 @@ function drawOrg(o){
   ctx.beginPath();ctx.arc(0,0,o.r+6+Math.sin(t*3)*1.5,0,7);ctx.stroke();}
  ctx.restore();
 }
-function cellBody(rx,ry,rim,fill){
+function cellBody(rx,ry,rim,f1,f2,f3){
  const g=ctx.createLinearGradient(0,-ry,0,ry);
- g.addColorStop(0,fill[0]);g.addColorStop(0.5,fill[1]);g.addColorStop(1,fill[2]);
+ g.addColorStop(0,f1);g.addColorStop(0.5,f2);g.addColorStop(1,f3);
  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
  ctx.strokeStyle=rim;ctx.lineWidth=1.6;ctx.stroke();
 }
@@ -273,22 +248,17 @@ function drawPara(o,rot){
  ctx.rotate(rot);
  const rx=o.r,ry=o.r*0.62;
  cellBody(rx,ry,'rgba(190,235,255,0.85)','rgba(150,200,240,0.34)','rgba(40,90,130,0.25)');
- // реснички
  ctx.strokeStyle='rgba(200,240,255,0.55)';ctx.lineWidth=1;
  for(let i=0;i<30;i++){const a=i/30*6.283;
   const px=Math.cos(a)*rx,py=Math.sin(a)*ry;
   const nl=3+2*Math.sin(t*10+i*1.7);
-  const nx=Math.cos(a)*0.9,ny=Math.sin(a)*0.9;
-  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+nx*nl,py+ny*nl);ctx.stroke();}
- // борозда
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*0.9*nl,py+Math.sin(a)*0.9*nl);ctx.stroke();}
  ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=2;
  ctx.beginPath();ctx.arc(rx*0.3,0,ry*0.8,-0.6,0.6);ctx.stroke();
- // вакуоли
  const ph=(t*1.2)%1;
  ctx.fillStyle='rgba(220,245,255,'+(0.35*(1-ph))+')';
  ctx.beginPath();ctx.arc(rx*0.45,-ry*0.3,3+ph*3,0,7);ctx.fill();
  ctx.beginPath();ctx.arc(-rx*0.4,ry*0.3,3+((ph+0.5)%1)*3,0,7);ctx.fill();
- // ядро
  ctx.fillStyle='rgba(80,120,200,0.55)';ctx.beginPath();ctx.ellipse(-rx*0.2,-ry*0.1,rx*0.22,ry*0.3,0,0,7);ctx.fill();
 }
 function drawAmoeba(o){
@@ -308,12 +278,9 @@ function drawEuglena(o,rot){
  ctx.rotate(rot);
  const rx=o.r*1.45,ry=o.r*0.5;
  cellBody(rx,ry,'rgba(200,255,210,0.8)','rgba(150,230,170,0.4)','rgba(40,110,70,0.25)');
- // хлоропласты
  ctx.fillStyle='rgba(60,200,90,0.75)';
  for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(-rx*0.6+i*rx*0.3,Math.sin(i*2+o.a)*ry*0.3,rx*0.12,ry*0.28,0.5,0,7);ctx.fill();}
- // глазок
  ctx.fillStyle='rgba(255,90,60,0.9)';ctx.beginPath();ctx.arc(rx*0.62,-ry*0.15,2.2,0,7);ctx.fill();
- // жгутик
  ctx.strokeStyle='rgba(220,255,230,0.75)';ctx.lineWidth=1.5;ctx.beginPath();
  ctx.moveTo(rx*0.95,0);
  for(let i=1;i<=8;i++){const xx=rx*0.95+i*6,yy=Math.sin(t*12+i*0.9)*4;
@@ -322,8 +289,8 @@ function drawEuglena(o,rot){
 }
 function drawChlamy(o){
  const r=o.r;
- ctx.fillStyle='rgba(120,235,160,0.75)';ctx.beginPath();ctx.arc(0,0,r*0.72,0.4,2*Math.PI-0.4);ctx.arc(0,0,r*0.32,2*Math.PI-0.4,0.4,true);ctx.fill();
  cellBody(r,r,'rgba(200,255,220,0.85)','rgba(140,235,160,0.3)','rgba(30,100,60,0.2)');
+ ctx.fillStyle='rgba(40,180,90,0.8)';ctx.beginPath();ctx.arc(0,r*0.1,r*0.55,0,7);ctx.fill();
  ctx.fillStyle='rgba(255,140,60,0.9)';ctx.beginPath();ctx.arc(r*0.35,-r*0.15,1.8,0,7);ctx.fill();
  ctx.strokeStyle='rgba(210,255,230,0.7)';ctx.lineWidth=1.4;
  for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(0,-r*0.85);
@@ -341,21 +308,19 @@ function drawSpiro(o,rot){
  for(let c=0;c<o.n;c++){
   const cx=c*o.r*1.7-((o.n-1)*o.r*0.85);
   cellBody(o.r*0.85,o.r*0.8,'rgba(210,255,200,0.75)','rgba(130,240,130,0.3)','rgba(30,100,55,0.2)');
-  // спиральный хлоропласт
   ctx.strokeStyle='rgba(70,220,80,0.85)';ctx.lineWidth=3;
   ctx.beginPath();
   for(let i=0;i<=20;i++){const u=i/20*6.283*1.5+o.a;
    ctx.lineTo(cx+Math.cos(u)*o.r*0.55,Math.sin(u)*o.r*0.55);}
   ctx.stroke();
   if(c<o.n-1){ctx.strokeStyle='rgba(220,255,210,0.5)';ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.moveTo(cx+o.r*0.85,0);ctx.lineTo(cx+o.r*1.7-o.r*0.85,0);ctx.stroke();}
+   ctx.beginPath();ctx.moveTo(cx+o.r*0.85,0);ctx.lineTo(cx+o.r*0.85,0);ctx.stroke();}
  }
 }
 function drawDiat(o,rot){
  ctx.rotate(rot);
  for(let c=0;c<o.n;c++){
-  const cx=-c*o.r*2.2;
-  const w=o.r*1.9,h=o.r*0.95;
+  const cx=-c*o.r*2.2,w=o.r*1.9,h=o.r*0.95;
   ctx.fillStyle='rgba(225,238,255,0.3)';ctx.strokeStyle='rgba(230,245,255,0.8)';ctx.lineWidth=1.5;
   ctx.beginPath();
   ctx.moveTo(cx-w/2+4,-h/2);ctx.lineTo(cx+w/2-4,-h/2);ctx.quadraticCurveTo(cx+w/2,-h/2,cx+w/2,0);
@@ -366,7 +331,6 @@ function drawDiat(o,rot){
   for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(cx-w/2+i*w/6,-h/2+2);ctx.lineTo(cx-w/2+i*w/6,h/2-2);ctx.stroke();}
   ctx.fillStyle='rgba(180,170,60,0.7)';
   for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(cx-w/4+i*w/4,0,w*0.09,h*0.32,0,0,7);ctx.fill();}
-  if(c<o.n-1){ctx.strokeStyle='rgba(230,245,255,0.5)';ctx.beginPath();ctx.moveTo(cx-w/2,0);ctx.lineTo(cx-w/2-4,0);ctx.stroke();}
  }
 }
 function drawVolvox(o){
@@ -377,9 +341,7 @@ function drawVolvox(o){
  ctx.strokeStyle='rgba(190,255,210,0.75)';ctx.lineWidth=2;ctx.stroke();
  for(let i=0;i<14;i++){const a=i/14*6.283+o.a*0.5;
   const px=Math.cos(a)*r*0.78,py=Math.sin(a)*r*0.78;
-  ctx.fillStyle='rgba(120,255,150,0.8)';ctx.beginPath();ctx.arc(px,py,2.4,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(200,255,220,0.4)';ctx.beginPath();ctx.moveTo(px,py);
-  ctx.lineTo(px+Math.cos(a)*4+Math.sin(t*8+i)*2,py+Math.sin(a)*4);ctx.stroke();}
+  ctx.fillStyle='rgba(120,255,150,0.8)';ctx.beginPath();ctx.arc(px,py,2.4,0,7);ctx.fill();}
  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(-r*0.3,-r*0.35,r*0.2,0,7);ctx.fill();
 }
 function drawBac(o,rot){
@@ -392,49 +354,40 @@ function drawBac(o,rot){
  ctx.quadraticCurveTo(-L/2,R2,-L/2,0);ctx.quadraticCurveTo(-L/2,-R2,-L/2+R2,-R2);
  ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='rgba(220,190,120,0.55)';ctx.beginPath();ctx.ellipse(0,0,L*0.3,R2*0.5,0.4,0,7);ctx.fill();
- for(let i=0;i<8;i++){ctx.fillStyle='rgba(255,255,230,0.5)';
-  ctx.beginPath();ctx.arc(-L*0.3+((i*37)%L)*0.09,((i*53)%R2)-R2*0.4,1,0,7);ctx.fill();}
 }
 
-/* ================= МОЛЕКУЛЯРНЫЙ УРОВЕНЬ ================= */
-const MPHL=['Интерфаза — клетка растёт, ДНК удваивается','Профаза — хромосомы уплотняются, ядерная оболочка растворяется','Метафаза — хромосомы выстроились по экватору, веретено деления натянуто','Анафаза — сестринские хроматиды разъезжаются к полюсам','Телофаза — перетяжка мембраны, два новых ядра','Деление завершено: две дочерние клетки'];
+/* ---------- МОЛЕКУЛЯРНЫЙ УРОВЕНЬ ---------- */
+const MPHL=['Интерфаза — клетка растёт, ДНК удваивается','Профаза — хромосомы уплотняются','Метафаза — хромосомы выстроились по экватору','Анафаза — хроматиды разъезжаются к полюсам','Телофаза — перетяжка мембраны, два ядра','Деление завершено: две дочерние клетки'];
 const MBPH=['Репликация — кольцевая ДНК удваивается','Копии ДНК расходятся к полюсам','Септация — формируется перегородка','Перетяжка — клетка делится надвое','Две дочерние клетки равного размера','Цикл замкнулся — клетки растут'];
+const CHR=[];for(let i=0;i<6;i++)CHR.push({x0:Math.sin(i*12.9)*70,y0:Math.sin(i*78.2)*55,y:(i-2.5)*26});
 function enterMol(){
- let org=null;
- if(selSp)org=orgs.find(o=>o.sp===selSp);
- if(!org)org=orgs[0];
- if(!org){toast('В водоёме пусто — посей споры в 🌱 Сеялке');return;}
+ const org=orgs.find(o=>o.sp===selSp)||orgs[0];
+ if(!org){toast('Водоём пуст — посей споры в 🌱 Сеялке');return;}
  mol={sp:org.sp,t:0};scene='molecule';
  document.getElementById('molback').style.display='block';
- toast('Молекулярный уровень: '+SP[org.sp].n+'. Наблюдай деление клетки изнутри.');
+ toast('Молекулярный уровень: '+SP[org.sp].n);
 }
 function exitMol(){scene='tank';mol=null;document.getElementById('molback').style.display='none';}
 function molPhase(){const T=mol.t%26;
  if(T<5)return 0;if(T<9)return 1;if(T<13)return 2;if(T<17)return 3;if(T<23)return 4;return 5;}
-function wavy(x,k){return Math.sin(x*k+t*2)*8;}
 function renderMol(){
  const s=SP[mol.sp];
- const bg=ctx.createLinearGradient(0,0,0,H);
- bg.addColorStop(0,'#0a2c36');bg.addColorStop(1,'#04141c');
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- const cx=W/2,cy=H/2,R2=200;
- const ph=molPhase();
+ const b=ctx.createLinearGradient(0,0,0,H);
+ b.addColorStop(0,'#0a2c36');b.addColorStop(1,'#04141c');
+ ctx.fillStyle=b;ctx.fillRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R2=200,ph=molPhase();
  ctx.save();ctx.translate(cx,cy);
- // цитоплазма
  const cyg=ctx.createRadialGradient(0,0,40,0,0,R2);
  cyg.addColorStop(0,'rgba(60,120,140,0.5)');cyg.addColorStop(1,'rgba(20,50,70,0.15)');
  if(ph<5){
   let sq=1;if(ph===4){const p=(mol.t%26-17)/6;sq=1-p*0.3;}
   ctx.save();ctx.scale(1,sq);
   ctx.fillStyle=cyg;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.fill();
-  // мембрана (двойная)
   ctx.strokeStyle='rgba(150,230,240,0.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.stroke();
   ctx.strokeStyle='rgba(150,230,240,0.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R2-7,0,7);ctx.stroke();
-  // рибосомы
-  for(let i=0;i<40;i++){const a=i*2.4,b=R2*0.9*Math.sqrt((i%13)/13);
+  for(let i=0;i<40;i++){const a=i*2.4,b2=R2*0.9*Math.sqrt((i%13)/13);
    ctx.fillStyle='rgba(255,240,170,'+(0.25+0.2*Math.sin(t*3+i))+')';
-   ctx.beginPath();ctx.arc(Math.cos(a)*b,Math.sin(a)*b,2,0,7);ctx.fill();}
-  // митохондрии
+   ctx.beginPath();ctx.arc(Math.cos(a)*b2,Math.sin(a)*b2,2,0,7);ctx.fill();}
   for(let i=0;i<3;i++){const a=t*0.4+i*2.1;
    ctx.save();ctx.translate(Math.cos(a)*R2*0.62,Math.sin(a)*R2*0.55);ctx.rotate(a);
    ctx.fillStyle='rgba(255,150,120,0.55)';ctx.beginPath();ctx.ellipse(0,0,26,13,0,0,7);ctx.fill();
@@ -442,74 +395,54 @@ function renderMol(){
    for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(-16,j*4);ctx.quadraticCurveTo(0,j*6,16,j*4);ctx.stroke();}
    ctx.restore();}
   if(s.cls!=='bacteria'){
-   // хлоропласты
    for(let i=0;i<4;i++){const a=-t*0.3+i*1.7;
     ctx.save();ctx.translate(Math.cos(a)*R2*0.55,Math.sin(a)*R2*0.6);ctx.rotate(a*2);
     ctx.fillStyle='rgba(80,220,90,0.65)';ctx.beginPath();ctx.ellipse(0,0,24,14,0,0,7);ctx.fill();
     ctx.strokeStyle='rgba(40,160,60,0.8)';ctx.lineWidth=2.5;
     for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-14,j*6);ctx.lineTo(14,j*6);ctx.stroke();}
     ctx.restore();}
-   // вакуоли
-   for(let i=0;i<2;i++){const a=t*0.5+i*3;
-    ctx.fillStyle='rgba(180,230,255,0.3)';ctx.strokeStyle='rgba(200,240,255,0.5)';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(Math.cos(a)*R2*0.35,Math.sin(a)*R2*0.3,20-i*5,0,7);ctx.fill();ctx.stroke();}
   }
-  // ---- ядро/ДНК ----
   if(s.cls==='bacteria'){
-   // нуклеоид: кольцевые петли
    const p=ph===0?(mol.t%26)/5:1;
    ctx.strokeStyle='rgba(255,220,150,0.85)';ctx.lineWidth=3;
    ctx.beginPath();
    for(let i=0;i<=40;i++){const u=i/40*6.283;
-    const rr2=(60+Math.sin(u*3+t)*12)*(ph===0?1:(ph===1?1-p*0.2:0.55));
-    ctx.lineTo(Math.cos(u)*rr2*1.4+Math.sin(u*2)*(ph>=1?40:0),Math.sin(u)*rr2);}
+    const rr2=(60+Math.sin(u*3+t)*12)*(ph===0?1:0.6);
+    ctx.lineTo(Math.cos(u)*rr2*1.4+(ph>=1?Math.sin(u*2)*40:0),Math.sin(u)*rr2);}
    ctx.stroke();
-   if(ph>=2){const q=ph===2?(mol.t%26-9)/4:1;
-    ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=4;
-    ctx.beginPath();ctx.moveTo(0,-R2*(1-q*0.5));ctx.lineTo(0,R2*(1-q*0.5));ctx.stroke();}
   }else{
    if(ph===0){
-    // ядро с ДНК-нитями
     ctx.fillStyle='rgba(120,90,180,0.28)';ctx.strokeStyle='rgba(190,160,240,0.6)';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(0,0,86,0,7);ctx.fill();ctx.stroke();
-    ctx.fillStyle='rgba(200,170,255,0.5)';ctx.beginPath();ctx.arc(10,-8,16,0,7);ctx.fill();
     ctx.strokeStyle='rgba(255,200,120,0.75)';ctx.lineWidth=2;
     for(let k2=0;k2<6;k2++){ctx.beginPath();
      for(let i=0;i<=30;i++){const xx=-60+i*4;
-      ctx.lineTo(xx,wavy(xx,0.05+k2*0.02));}
+      ctx.lineTo(xx,Math.sin(xx*(0.05+k2*0.02)+t*2)*8);}
      ctx.stroke();}
    }else{
-    // веретено
     ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=1;
     for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(0,-R2+14);
-     ctx.quadraticCurveTo((i-4)*30,0,(i-4)*12,R2-14);ctx.stroke();
-     ctx.beginPath();ctx.moveTo(0,R2-14);ctx.quadraticCurveTo((i-4)*30,0,(i-4)*12,-R2+14);ctx.stroke();}
-    // хромосомы
+     ctx.quadraticCurveTo((i-4)*30,0,(i-4)*12,R2-14);ctx.stroke();}
     for(let i=0;i<6;i++){
      let x=CHR[i].x0,y=CHR[i].y0;
-     if(ph===1){const p=(mol.t%26-5)/4;x=CHR[i].x0*(1-p);y=CHR[i].y0*(1-p);}
-     if(ph>=2){x=0;y=CHR[i].y;}
-     if(ph===3){const p=(mol.t%26-13)/4;
-      x=(R2-30)*p*(i%2?1:-1);y=CHR[i].y*(1-p*0.7);}
-     if(ph===4){const p=(mol.t%26-17)/6;
-      x=(R2*0.45)*p*(i%2?1:-1);y=CHR[i].y*0.4;}
+     if(ph===1){const p=(mol.t%26-5)/4;x*=1-p;y*=1-p;}
+     if(ph>=2)x=0;
+     if(ph===3){const p=(mol.t%26-13)/4;x=(R2-30)*p*(i%2?1:-1);y=CHR[i].y*(1-p*0.7);}
+     if(ph===4){const p=(mol.t%26-17)/6;x=R2*0.45*p*(i%2?1:-1);y=CHR[i].y*0.4;}
      ctx.save();ctx.translate(x,y);
      ctx.strokeStyle='rgba(120,200,255,0.9)';ctx.lineWidth=5;ctx.lineCap='round';
      ctx.beginPath();ctx.moveTo(-9,-14);ctx.quadraticCurveTo(9,0,-9,14);ctx.stroke();
      ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.arc(0,0,2.5,0,7);ctx.fill();
      ctx.restore();}
-    // ядра при телофазе
     if(ph===4){const p=(mol.t%26-17)/6;
      ctx.fillStyle='rgba(120,90,180,'+(0.1+p*0.25)+')';
      for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*R2*0.45,0,60,0,7);ctx.fill();}
-     // перетяжка
      ctx.strokeStyle='rgba(255,255,255,'+(p*0.8)+')';ctx.lineWidth=4;
      ctx.beginPath();ctx.moveTo(-4,-R2+8);ctx.quadraticCurveTo(0,0,-4,R2-8);ctx.stroke();}
    }
   }
   ctx.restore();
  }else{
-  // две дочерние клетки
   const off=R2*0.72;
   for(const sd of[-1,1]){
    ctx.save();ctx.translate(sd*off,0);ctx.scale(0.72,0.72);
@@ -523,64 +456,58 @@ function renderMol(){
    ctx.restore();}
  }
  ctx.restore();
- // подписи
  const labels=s.cls==='bacteria'?MBPH:MPHL;
  txt2(labels[ph],W/2,H-66,'#cff3f2',15,'center');
- txt2('🔬 '+s.n+' · поколение: смотрите, как деление копирует ДНК в две клетки',W/2,H-40,'rgba(160,220,230,0.8)',12,'center');
- txt2('масштаб ×20 000 · фаза сменится автоматически',W/2,H-22,'rgba(140,190,210,0.55)',11,'center');
+ txt2('🔬 '+s.n,W/2,H-40,'rgba(160,220,230,0.8)',12,'center');
+ txt2('масштаб ×20 000 · фазы сменяются автоматически',W/2,H-22,'rgba(140,190,210,0.55)',11,'center');
 }
-const CHR=[];for(let i=0;i<6;i++)CHR.push({x0:Math.sin(i*12.9)*70,y0:Math.sin(i*78.2)*55,y:(i-2.5)*26});
 
-/* ================= UI ================= */
+/* ---------- UI ---------- */
 function txt2(s,x,y,c,size,align){ctx.fillStyle=c;ctx.font=(size||12)+'px Segoe UI';ctx.textAlign=align||'left';ctx.fillText(s,x,y);}
 function closeModal(){document.getElementById('modal').style.display='none';}
 function openModal(h){document.getElementById('mbox').innerHTML=h+'<div style="text-align:right;margin-top:8px"><button class="btn" onclick="closeModal()">Закрыть</button></div>';document.getElementById('modal').style.display='flex';}
 function showSow(){
- let h='<h2>🌱 Сеялка — посев спор и клеток</h2><small>Выбери вид и количество. Клетки появятся со вспышкой и начнут бороться за свет, питание и кислород.</small>';
+ let h='<h2>🌱 Сеялка</h2><small>Выбери вид и количество, посеянные клетки начнут борьбу за свет, питание и кислород.</small>';
  SPKEYS.forEach(k=>{const s=SP[k];
-  h+='<div class="card"><span class="dot" style="background:rgb('+s.col+')"></span><b>'+s.n+'</b> <small>('+s.cls+')</small><br><small>'+s.desc+'</small><br>'+
-  '<input type="range" min="1" max="30" value="10" id="cnt_'+k+'" style="width:120px"> <span id="cn_'+k+'">10 шт</span> '+
-  '<button class="btn" onclick="sow(\''+k+'\',+document.getElementById(\'cnt_'+k+'\').value);closeModal()">Посеять</button></div>';});
- h+='<script>function upd(k){document.getElementById("cn_"+k).textContent=document.getElementById("cnt_"+k).value+" шт"}<\/script>';
- SPKEYS.forEach(k=>{h=h.replace('<span id="cn_'+k+'">10 шт</span>','<span id="cn_'+k+'">10 шт</span>');});
+  h+='<div class="card"><span class="dot" style="background:rgb('+s.col+')"></span><b>'+s.n+'</b><br><small>'+s.desc+'</small><br>'+
+  '<input type="range" min="1" max="30" value="10" id="cnt_'+k+'" style="width:120px" oninput="document.getElementById(\'cn_'+k+'\').textContent=this.value+\' шт\'"> '+
+  '<span id="cn_'+k+'">10 шт</span> '+
+  '<button class="btn" onclick="sow(\''+k+'\',+document.getElementById(\'cnt_'+k+'\').value);closeModal();toast(\'Посеяно: '+s.n+'\')">Посеять</button></div>';});
  openModal(h);
 }
-function onSowSlide(k){document.getElementById('cn_'+k).textContent=document.getElementById('cnt_'+k).value+' шт';}
-function feed(){env.nut=Math.min(400,env.nut+40);glowBurst();toast('🧪 Среда обогащена: питательных веществ '+Math.round(env.nut)+' усл.ед.');}
+function feed(){env.nut=Math.min(400,env.nut+40);glowBurst();toast('🧪 Среда обогащена: '+Math.round(env.nut)+' усл.ед.');}
 function antibiotic(){
  let killed=0;
- for(const o of orgs){const s=SP[o.sp];
-  if(rnd()>s.res){o.dead=true;killed++;}}
+ for(const o of orgs)if(rnd()>SP[o.sp].res){o.dead=true;killed++;}
  parts.length=0;
- toast('☠ Антибиотик внесён. Погибло клеток: '+killed+'. Устойчивые виды (у бактерий резистентность выше) выжили.');
+ toast('☠ Антибиотик внесён. Погибло: '+killed+'. Устойчивые (высокая резистентность у бактерий) выжили.');
 }
 function showHelp(){
  openModal('<h2>❔ Как играть</h2>'+
- '<div class="card"><b>Суть.</b> Это живой водоём-симуляция. Каждая клетка — отдельный организм: потребляет питание, дышит, растёт и делится. Твоя задача — построить устойчивый баланс: автотрофы производят О₂ и биомассу из света, гетеротрофы её выедают.</div>'+
- '<div class="card"><b>🌱 Сеялка</b> — засей споры. <b>Ползунки справа</b> — свет, температура, pH: у каждого вида своя норма (у диатомеи прохлада, у бациллы тепло).</div>'+
- '<div class="card"><b>🧪 Подкормка</b> добавляет растворённую органику — по ней растут все, особенно бактерии и простейшие. Перекорм уронит pH и задушит водоём.</div>'+
- '<div class="card"><b>🔬 Молекулярный уровень</b> — внутрь выбранной клетки: видишь митоз (или бинарное деление бактерии) с хромосомами, веретеном деления и перетяжкой.</div>'+
- '<div class="card"><b>Клик по клетке</b> — проба: энергия, возраст, состояние. <b>📊 Статистика</b> — график численности: классические волны «хищник–жертва».</div>');
+ '<div class="card"><b>Суть.</b> Живой водоём: каждая клетка — отдельный организм, потребляет питание, дышит, растёт и делится. Построй баланс: автотрофы дают О₂ и биомассу, гетеротрофы их выедают.</div>'+
+ '<div class="card"><b>🌱 Сеялка</b> — засей споры. <b>Ползунки справа</b> — свет, температура, pH: у каждого вида своя норма.</div>'+
+ '<div class="card"><b>🧪 Подкормка</b> — органика для бактерий и простейших; перекорм закисляет воду.</div>'+
+ '<div class="card"><b>🔬 Молекулярный уровень</b> — внутрь клетки: митоз с хромосомами и веретеном, у бактерии — бинарное деление с кольцевой ДНК.</div>'+
+ '<div class="card"><b>Клик по клетке</b> — проба. <b>📊 Статистика</b> — график численности: волны «хищник–жертва».</div>');
 }
 function showStats(){
  const c=counts();
- let h='<h2>📊 Статистика водоёма · день '+day+'</h2>';
+ let h='<h2>📊 Статистика · день '+day+'</h2>';
  h+='<canvas id="gch" width="600" height="240" style="background:rgba(4,14,20,.8);border-radius:8px"></canvas>';
- SPKEYS.forEach(k=>{if(c[k])h+='<div class="card"><span class="dot" style="background:rgb('+SP[k].col+')"></span><b>'+SP[k].n+'</b>: '+c[k]+' клеток'+
-  ' · biomass: '+Math.round(c[k]*SP[k].r)+'</div>';});
- h+='<div class="card">pH: '+env.ph.toFixed(2)+' · О₂: '+env.o2.toFixed(1)+' мг/л · питание: '+Math.round(env.nut)+'</div>';
+ SPKEYS.forEach(k=>{if(c[k])h+='<div class="card"><span class="dot" style="background:rgb('+SP[k].col+')"></span><b>'+SP[k].n+'</b>: '+c[k]+' клеток</div>';});
+ h+='<div class="card">pH: '+env.ph.toFixed(2)+' · О₂: '+env.o2.toFixed(1)+' · питание: '+Math.round(env.nut)+'</div>';
  openModal(h);
  const g=document.getElementById('gch');if(g)drawGraph(g);
 }
 function drawGraph(g){
- const g2=g.getContext('2d');g2.clearRect(0,0,g.width,g.height);
+ const g2=g.getContext('2d');
  g2.fillStyle='rgba(4,14,20,.8)';g2.fillRect(0,0,g.width,g.height);
  if(hist.length<2)return;
- let mx=1;hist.forEach(c=>{SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0));});
+ let mx=1;hist.forEach(c=>SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0)));
  const n=hist.length;
- SPKEYS.forEach(k=>{
-  g2.strokeStyle=SP[k].graph;g2.lineWidth=2;g2.beginPath();
-  for(let i=0;i<n;i++){const x=i/(n-1)*g.width;const y=g.height-8-(hist[i][k]||0)/mx*(g.height-20);
+ SPKEYS.forEach(k=>{if(!hist[n-1][k])return;
+  g2.strokeStyle='rgb('+SP[k].col+')';g2.lineWidth=2;g2.beginPath();
+  for(let i=0;i<n;i++){const x=i/(n-1)*g.width,y=g.height-8-(hist[i][k]||0)/mx*(g.height-20);
    i?g2.lineTo(x,y):g2.moveTo(x,y);}
   g2.stroke();});
  g2.fillStyle='rgba(200,240,250,0.8)';g2.font='11px Segoe UI';
@@ -588,37 +515,34 @@ function drawGraph(g){
 }
 function drawMiniChart(){
  cc.clearRect(0,0,230,92);
- cc.fillStyle='rgba(4,16,24,.6)';cc.fillRect(0,0,230,92);
  cc.strokeStyle='rgba(90,220,230,0.3)';cc.strokeRect(0.5,0.5,229,91);
  if(hist.length<2)return;
- let mx=1;hist.forEach(c=>{SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0));});
- SPKEYS.forEach(k=>{if(!hist[hist.length-1][k])return;
-  cc.strokeStyle=SP[k].graph;cc.lineWidth=1.5;cc.beginPath();
-  for(let i=0;i<hist.length;i++){const x=i/(hist.length-1)*226+2;
-   const y=88-(hist[i][k]||0)/mx*78;
+ let mx=1;hist.forEach(c=>SPKEYS.forEach(k=>mx=Math.max(mx,c[k]||0)));
+ const n=hist.length;
+ SPKEYS.forEach(k=>{if(!hist[n-1][k])return;
+  cc.strokeStyle='rgb('+SP[k].col+')';cc.lineWidth=1.5;cc.beginPath();
+  for(let i=0;i<n;i++){const x=i/(n-1)*226+2,y=88-(hist[i][k]||0)/mx*78;
    i?cc.lineTo(x,y):cc.moveTo(x,y);}
   cc.stroke();});
  cc.fillStyle='rgba(200,240,250,0.7)';cc.font='10px Segoe UI';
  cc.fillText('численность по видам',8,12);
 }
-function showEnv(){const e=document.getElementById('env');e.classList.toggle('hidden');}
 function show(){
  document.getElementById('vl').textContent=env.light+'%';
  document.getElementById('vt').textContent=env.temp+'°C';
  document.getElementById('vp').textContent=env.ph.toFixed(1);
  document.getElementById('vo').textContent=env.o2.toFixed(1)+' мг/л';
+ document.getElementById('vn').textContent=Math.round(env.nut)+' усл.ед.';
 }
 function hud(){
  const c=counts();
  document.getElementById('hday').textContent='📅 день '+day;
  document.getElementById('hcount').textContent='🦠 клеток: '+orgs.length;
  document.getElementById('ho2').textContent='О₂ '+env.o2.toFixed(1);
- document.getElementById('hnut').innerHTML='🧪 <b>'+Math.round(env.nut)+'</b>';
  document.getElementById('hph').textContent='pH '+env.ph.toFixed(1);
  document.getElementById('ht').textContent='🌡 '+env.temp+'°C ☀ '+env.light+'%';
- document.getElementById('hsel').textContent=SP[selSp]?('выбран: '+SP[selSp].n):'';
+ document.getElementById('hsel').textContent='выбран: '+SP[selSp].n;
 }
-/* клик по организму */
 cvs.addEventListener('click',e=>{
  const r=cvs.getBoundingClientRect();
  const mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
@@ -626,14 +550,15 @@ cvs.addEventListener('click',e=>{
  let best=null,bd=1e9;
  for(const o of orgs){const d=Math.hypot(o.x-mx,o.y-my);if(d<o.r+12&&d<bd){bd=d;best=o;}}
  if(best){selSp=best.sp;const s=SP[best.sp];
-  toast('🧫 Проба: '+s.n+'\nЭнергия: '+Math.round(best.e)+'/'+s.repE+' · возраст: '+Math.round(best.age)+' с'+(best.n>1?' · нитей в цепи: '+best.n:'')+'\nФормула пригодности: свет '+Math.round(photoEff()*100)+'% · t '+Math.round(tempF(s)*100)+'% · pH '+Math.round(phF(s)*100)+'%');}
+  toast('🧫 Проба: '+s.n+'\nЭнергия: '+Math.round(best.e)+'/'+s.repE+' · возраст: '+Math.round(best.age)+' с'+(best.n>1?' · звеньев: '+best.n:'')+'\nПригодность: свет '+Math.round(photoEff()*100)+'% · t '+Math.round(tempF(s)*100)+'% · pH '+Math.round(phF(s)*100)+'%');}
 });
 
-/* ================= ЦИКЛ ================= */
+/* ---------- ЦИКЛ ---------- */
 let last=0;
 function loop(ts){
  try{
   const dt=Math.min(0.05,(ts-last)/1000);last=ts;t+=dt;
+  ctx.setTransform(1,0,0,1,0,0);
   if(scene==='tank'){
    for(const o of orgs)updateOrg(o,dt);
    orgs=orgs.filter(o=>!o.dead);
@@ -643,7 +568,6 @@ function loop(ts){
    renderTank();
   }else if(scene==='molecule'){
    mol.t+=dt;
-   bgFill(0.5);
    renderMol();
   }
   hud();show();
