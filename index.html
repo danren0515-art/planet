@@ -2,569 +2,489 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Колонизатор: разрез планеты</title>
+<title>Биолаборатория: генезис штаммов</title>
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Courier New',monospace}
+html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;color:#dbe7ff}
 #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-#c{width:min(100vw,177.7vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#000}
+#c{width:min(100vw,177.7vh);height:min(56.25vw,100vh);border-radius:6px;background:#05070d}
 #ui{position:absolute;inset:0;pointer-events:none}
-#topbar{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:rgba(6,10,25,.88);border:2px solid #3b82f6;border-radius:8px;padding:4px 14px;color:#e2e8f0;font-size:14px;white-space:nowrap}
-#menu{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:98%}
-.btn{pointer-events:auto;background:#0b1226;border:2px solid #3b82f6;color:#dbeafe;font-family:inherit;font-size:13px;padding:6px 10px;border-radius:6px;cursor:pointer}
-.btn:hover{background:#1d4ed8}
-#hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:#94a3b8;font-size:13px;background:rgba(6,10,25,.7);padding:3px 10px;border-radius:6px;max-width:60%;text-align:center}
-#msg{position:absolute;top:44px;left:8px;color:#a5f3a0;font-size:12px;text-shadow:1px 1px 0 #000;white-space:pre-line}
-.panel{position:absolute;right:8px;top:56px;width:300px;max-height:80%;overflow-y:auto;background:rgba(8,12,30,.93);border:2px solid #a78bfa;border-radius:8px;padding:8px;color:#e9d5ff;font-size:12px;pointer-events:auto}
-.panel b{color:#fff}
-.row{margin:4px 0;padding:4px;border:1px solid #7c3aed;border-radius:4px;display:flex;justify-content:space-between;gap:6px;align-items:center}
-.mini{font-family:inherit;font-size:11px;background:#312e81;color:#e9d5ff;border:1px solid #a78bfa;border-radius:4px;cursor:pointer;padding:2px 6px}
+#top{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;gap:18px;padding:0 14px;background:linear-gradient(#0c1222,#0a0f1c);border-bottom:1px solid #1e2a4a;font-size:13px}
+#top b{color:#7ef0b2}
+.btn{pointer-events:auto;background:linear-gradient(#16213e,#101a33);border:1px solid #2f4a86;color:#cfe0ff;font-size:12px;padding:5px 11px;border-radius:7px;cursor:pointer;transition:.15s}
+.btn:hover{background:#1d3a6e;border-color:#5b8ff0}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.gold{border-color:#b48b2a;background:linear-gradient(#3a2e10,#241c08);color:#ffe9a8}
+#menu{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
+#hint{position:absolute;bottom:10px;right:10px;font-size:12px;color:#8fa4c8;max-width:28%;text-align:right}
+#spec{position:absolute;left:8px;top:42px;bottom:44px;width:216px;overflow-y:auto;background:rgba(8,12,24,.85);border:1px solid #1e2a4a;border-radius:10px;padding:6px;pointer-events:auto}
+#spec .s{padding:5px 7px;border-radius:6px;margin:3px 0;cursor:pointer;font-size:12px;border:1px solid transparent}
+#spec .s:hover{background:#12203c}
+#spec .s.sel{border-color:#5b8ff0;background:#14274a}
+#spec .tag{float:right;font-size:10px;opacity:.75}
+#panel{position:absolute;right:8px;top:42px;bottom:44px;width:330px;overflow-y:auto;background:rgba(10,14,28,.92);border:1px solid #2f4a86;border-radius:10px;padding:10px;pointer-events:auto;font-size:12.5px}
+#panel h3{margin:2px 0 6px;color:#fff}
+#panel .g{display:flex;align-items:center;gap:6px;margin:2px 0}
+#panel .bar{flex:1;height:7px;border-radius:4px;background:#101a30;overflow:hidden}
+#panel .bar i{display:block;height:100%;border-radius:4px}
+#panel .x{margin:3px 0}
+#panel input[type=range]{width:100%}
+#panel select{background:#0d1730;color:#cfe0ff;border:1px solid #2f4a86;border-radius:5px;padding:3px;font-size:12px;max-width:150px}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+#panel .stat{color:#8fa4c8}
+#msg{position:absolute;left:232px;top:42px;font-size:12px;color:#9ff0b6;text-shadow:0 1px 2px #000;white-space:pre-line;max-width:300px}
+#modal{position:absolute;inset:0;background:rgba(3,6,14,.82);display:none;align-items:center;justify-content:center;pointer-events:auto}
+#mbox{width:640px;max-height:78%;overflow-y:auto;background:#0b1226;border:1px solid #3b5ba0;border-radius:12px;padding:16px;font-size:13px}
+#mbox h2{margin-top:0;color:#fff}
+#mbox .card{border:1px solid #22355f;border-radius:9px;padding:8px;margin:7px 0;background:#0e1730}
 .hidden{display:none!important}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#24365f;border-radius:4px}
 </style>
 </head>
 <body>
-<div id="wrap">
-<canvas id="c" width="960" height="540"></canvas>
+<div id="wrap"><canvas id="c" width="1100" height="620"></canvas>
 <div id="ui">
-  <div id="topbar"></div>
-  <div id="msg"></div>
-  <div id="menu"></div>
-  <div id="respanel" class="panel hidden"></div>
-  <div id="buildpanel" class="panel hidden"></div>
-  <div id="hint"></div>
-</div>
-</div>
+ <div id="top"><b>🧬 Биолаборатория</b><span id="money"></span><span id="sci"></span><span id="day"></span><span id="count"></span>
+   <span style="flex:1"></span><button class="btn" onclick="saveG()">💾 Сохранить</button><button class="btn" onclick="if(confirm('Начать заново?'))newGame()">🌀 Новая игра</button></div>
+ <div id="spec"></div><div id="msg"></div><div id="panel"></div>
+ <div id="menu">
+   <button class="btn" onclick="viewLab()">🏛 Лаборатория</button>
+   <button class="btn" onclick="viewMicro()">🔬 Микроскоп</button>
+   <button class="btn gold" onclick="showCatalog()">🛒 Каталог образцов</button>
+   <button class="btn" onclick="showHybrid()">🧪 Гибридизация</button>
+   <button class="btn" onclick="showMissions()">📋 Заказы</button>
+   <button class="btn" onclick="showResearch()">📚 Исследования</button>
+   <button class="btn" onclick="publish()">📄 Издать статью</button>
+ </div>
+ <div id="hint">Выбери образец слева. Настрой среду ползунками, ставь эксперименты. Задача — скрещивать виды и получать устойчивые штаммы.</div>
+ <div id="modal"><div id="mbox"></div></div>
+</div></div>
 <script>
 'use strict';
-/* ================== ЯДРО ================== */
+/* ================= ЯДРО ================= */
 const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-const W=960,H=540;
-const CELL=36,COLS=66,ROWS=16,SW=COLS*CELL,SGY=260,WH=SGY+ROWS*CELL+80;
-const SPACE_W=3200,SPACE_H=1800;
+const W=cvs.width,H=cvs.height;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
-function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
-function txt(s,x,y,c,size,align){ctx.fillStyle=c||'#fff';ctx.font=(size||12)+"px 'Courier New',monospace";ctx.textAlign=align||'left';ctx.fillText(s,Math.round(x),Math.round(y));}
-function toCvs(e){const r=cvs.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
-const cam={x:0,y:0};
-const cellY=g=>SGY+g*CELL, cellCx=g=>g*CELL+CELL/2;
+const gauss=(d,w)=>Math.exp(-(d*d)/(2*w*w));
+const rnd=Math.random, RI=n=>Math.floor(rnd()*n);
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function txt(s,x,y,c,size,align,font){ctx.fillStyle=c||'#fff';ctx.font=(font||((size||12)+'px Segoe UI'));ctx.textAlign=align||'left';ctx.fillText(s,x,y);}
+function saveG(){try{localStorage.setItem('biolab_v1',JSON.stringify(G));toast('💾 Сохранено');}catch(e){}}
+function loadG(){try{const s=localStorage.getItem('biolab_v1');if(!s)return false;const d=JSON.parse(s);if(!d||!d.spec)return false;G=d;return true;}catch(e){return false;}}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+' млн':n>=1e3?(n/1e3).toFixed(1)+' тыс':Math.floor(n);}
 
-/* ---- строения и исследования ---- */
-const BUILDS={
-  printer:{n:'Принтер запчастей',metal:10,time:8,need:null,surf:true},
-  o2:{n:'Генератор кислорода',metal:6,time:6,need:null,surf:true},
-  scanner:{n:'Сканер местности',metal:5,time:5,need:null,surf:true},
-  watergen:{n:'Генератор воды',metal:10,time:10,need:'water',surf:true},
-  solar:{n:'Солнечная панель',metal:8,time:8,need:'solar',surf:true},
-  airlock:{n:'Переходный модуль (шлюз)',metal:8,time:8,need:'airlock',surf:true},
-  room:{n:'Подземная комната',metal:12,time:10,need:'room',surf:false},
-  ladder:{n:'Лестница',metal:2,time:3,need:'ladder',surf:false}
+/* ================ ВИДЫ И ГРУППЫ ================ */
+const GRP={
+ bacteria:{n:'Бактерии',rate:.9,cap:1e8,med:['agar','broth'],col:'#67d0f8'},
+ protozoa:{n:'Простейшие',rate:.45,cap:2e5,med:['water'],col:'#f8a0a0'},
+ algae:{n:'Водоросли',rate:.6,cap:5e7,med:['water','agar'],col:'#8ef0a8'},
+ fungi:{n:'Грибы',rate:.3,cap:2e6,med:['agar','bark'],col:'#f8c078'},
+ moss:{n:'Мхи',rate:.11,cap:2000,med:['soil'],col:'#54e07a'},
+ lichen:{n:'Лишайники',rate:.06,cap:800,med:['bark','soil'],col:'#dfe8f0'},
+ fern:{n:'Папоротники',rate:.09,cap:1500,med:['soil'],col:'#38c060'}
 };
-const RESLIST={
-  drill:{n:'Бур (быстрая добыча, дно планеты)',t:20},
-  water:{n:'Генератор воды из атмосферы',t:25},
-  room:{n:'Подземная комната (герметичная)',t:30},
-  ladder:{n:'Лестница (быстрый спуск)',t:10},
-  airlock:{n:'Переходный модуль (шлюз)',t:15},
-  solar:{n:'Солнечная панель',t:15}
-};
+const MED={agar:'агар',broth:'бульон',water:'водная среда',soil:'почва',bark:'субстрат коры'};
+/* гены: [жара,холод,кислотность,свет,рост,антибиотикоуст,фотосинтез,стабильность] */
+const SPEC=[
+ ['Кишечная палочка','bacteria',[55,55,50,60,80,20,10,60],90],
+ ['Сенная палочка','bacteria',[60,60,55,55,70,35,10,50],80],
+ ['Лактобацилла','bacteria',[45,50,82,40,65,15,5,50],110],
+ ['Стрептококк','bacteria',[50,55,55,45,70,25,5,55],85],
+ ['Клостридия столбняка','bacteria',[55,50,50,5,60,30,0,45],140],
+ ['Синегнойная палочка','bacteria',[60,65,50,50,75,78,5,60],190],
+ ['Амёба протей','protozoa',[50,50,55,40,55,10,5,55],120],
+ ['Инфузория-туфелька','protozoa',[50,55,50,45,60,15,10,60],110],
+ ['Эвглена зелёная','protozoa',[50,50,50,70,55,10,65,55],130],
+ ['Волокс','protozoa',[45,45,50,75,45,10,70,50],160],
+ ['Трубач','protozoa',[50,50,55,40,45,10,20,50],120],
+ ['Хлорелла','algae',[55,55,55,70,75,15,80,55],100],
+ ['Хламидомонада','algae',[50,55,55,65,70,15,75,55],95],
+ ['Спирогира','algae',[45,55,50,60,55,10,75,50],105],
+ ['Пиннулярия (диатомея)','algae',[45,60,60,60,50,20,70,45],150],
+ ['Ностовок','algae',[55,60,50,55,60,25,65,50],140],
+ ['Улотрикс','algae',[45,55,50,60,55,15,70,50],100],
+ ['Дрожжи пивные','fungi',[55,50,50,40,70,25,10,60],110],
+ ['Пеницилл','fungi',[45,55,60,45,60,40,5,55],130],
+ ['Мукор (плесень)','fungi',[55,50,50,35,75,25,5,65],100],
+ ['Аспергилл','fungi',[60,55,55,40,65,45,5,50],150],
+ ['Кукушкин лён','moss',[40,65,45,55,45,25,60,40],180],
+ ['Сфагнум','moss',[35,70,28,55,35,30,55,35],240],
+ ['Мниум','moss',[40,60,45,50,45,25,55,40],160],
+ ['Кладония','lichen',[30,75,25,50,30,55,50,30],320],
+ ['Золотянка настенная','lichen',[45,60,70,55,25,60,55,30],300],
+ ['Пармелия','lichen',[35,65,40,50,25,55,50,30],280],
+ ['Щитовник мужской','fern',[40,55,45,45,35,20,60,35],260],
+ ['Орляк обыкновенный','fern',[50,60,45,55,40,25,60,35],280],
+ ['Кочедыжник женский','fern',[35,60,45,40,35,20,55,35],250]
+];
+const GENKEYS=[['heat','Термостойкость','#f87171'],['cold','Холодостойкость','#60a5fa'],['acid','Кислотоустойчивость','#f0abfc'],
+ ['light','Светоустойчивость','#fde047'],['grow','Скорость роста','#7ef0b2'],['resist','Антибиотикоустойчивость','#c4b5fd'],
+ ['photo','Фотосинтез','#6ee7b7'],['mut','Стабильность генома','#fbbf24']];
+const gname=k=>(GENKEYS.find(x=>x[0]===k)||['','',''])[1];
 
-let scene='space',G=null,messages=[],placing=null,elapsed=0;
-const ship={x:SPACE_W/2,y:SPACE_H-160,vx:0,vy:0};
-const keys={};
+/* ================ ИГРА ================ */
+let G=null,scene='lab',sel=0,t=0;
 const mouse={x:0,y:0};
-
+function mkGenes(base,j){const g={};['heat','cold','acid','light','grow','resist','photo','mut'].forEach((k,i)=>g[k]=clamp(base[i]+RI(j*2+1)-j,5,95));return g;}
 function newGame(){
-  const seed=Math.floor(Math.random()*999999);
-  G={seed,res:{metal:20,parts:4,water:0,energy:10},
-     research:{done:{},cur:null,prog:0},planets:[],cur:-1};
-  const rnd=mulberry32(seed);
-  for(let i=0;i<5;i++){
-    const ang=rnd()*Math.PI*2,rad=320+i*115+rnd()*60;
-    G.planets.push({i,x:SPACE_W/2+Math.cos(ang)*rad,y:SPACE_H/2+Math.sin(ang)*rad*0.75,
-      r:18+((rnd()*16)|0),orb:rad,temp:Math.round(rnd()*80-30),water:Math.round(rnd()*100),
-      hue:Math.round(rnd()*360),init:false});
-  }
-  ship.x=SPACE_W/2;ship.y=SPACE_H-160;ship.vx=0;ship.vy=0;
-  scene='space';placing=null;cam.x=clamp(ship.x-W/2,0,SPACE_W-W);cam.y=clamp(ship.y-H/2,0,SPACE_H-H);
-  pushMsg('Система сгенерирована. Сид: '+seed);
+ G={money:500,sci:0,day:1,dt:0,spec:[],sel:0,nextId:1,research:{},missions:[],events:0,achievements:{},catalog:[]};
+ SPEC.forEach(s=>{const[grp,base,price]=s;const n=2+RI(2);
+   for(let i=0;i<n;i++)G.catalog.push({n:s[0]+' · штамм '+'ABCD'[i],grp:grp,genes:mkGenes(base,9),price:price+RI(40)});
+ });
+ G.catalog.sort((a,b)=>a.price-b.price);
+ addSpec('Хлорелла','algae',mkGenes([55,55,55,70,75,15,80,55],6),1e3);
+ addSpec('Кишечная палочка','bacteria',mkGenes([55,55,50,60,80,20,10,60],6),1e4);
+ addSpec('Дрожжи пивные','fungi',mkGenes([55,50,50,40,70,25,10,60],6),2e3);
+ rollMissions();
+ toast('Лаборатория открыта! У тебя 3 стартовых культуры.');
+ refresh();
 }
-function saveGame(){try{localStorage.setItem('colonist_v3',JSON.stringify(G));pushMsg('💾 Сохранено');}catch(e){}}
-function loadGame(){try{const s=localStorage.getItem('colonist_v3');if(!s)return false;const d=JSON.parse(s);if(!d||!d.planets)return false;G=d;return true;}catch(e){return false;}}
-function pushMsg(s){messages.unshift(s);if(messages.length>4)messages.pop();document.getElementById('msg').textContent=messages.join('\n');}
+function addSpec(name,grp,genes,pop){
+ const sp={id:G.nextId++,n:name,grp:grp,genes:genes,pop:pop,gen:1,hybrid:false,
+  cond:{temp:25,ph:7,light:50,medium:GRP[grp].med[0],ab:false},
+  infected:false,frozen:false,hue:RI(360),born:G.day,value:0};
+ G.spec.push(sp);return sp;
+}
+function toast(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;setTimeout(()=>{m.style.opacity=.25;},4000);}
+function sp(id){return G.spec.find(s=>s.id===id);}
+function populationValue(s){
+ let v=60;GENKEYS.forEach(([k])=>v+=Math.max(0,s.genes[k]-50)*3);
+ v+=s.gen*25+(s.hybrid?80:0);return Math.floor(v);
+}
+/* ================ РОСТ И ТИК ================ */
+function fitness(s){
+ if(s.frozen)return 0;
+ const g=s.genes,c=s.cond;
+ const tempOpt=15+g.heat*0.35, tW=8+g.heat*0.05+g.cold*0.07;
+ const phOpt=7-(g.acid-50)/16, pW=1.4+g.acid*0.012;
+ const lightOpt=8+g.photo*0.8, lW=22+g.light*0.35;
+ let f=gauss(c.temp-tempOpt,tW)*gauss(c.ph-phOpt,pW)*gauss(c.light-lightOpt,lW);
+ f*=GRP[s.grp].med.includes(c.medium)?1:0.35;
+ if(c.ab&&g.resist<60)f*=0.12;
+ if(s.infected)f*=0.5;
+ return f;
+}
+function tick(dt){
+ G.dt+=dt;
+ while(G.dt>=24){G.dt-=24;newDay();}
+ for(const s of G.spec){
+  if(s.frozen)continue;
+  const f=fitness(s),gr=GRP[s.grp];
+  const rate=gr.rate*(G.research.photor?1.5:1);
+  s.pop+=s.pop*rate*(f-0.28)*(dt/24);
+  if(rnd()<0.03*dt/24&&!s.infected)s.pop*=0.995;
+  s.pop=Math.min(s.pop,gr.cap);
+  if(s.pop<1){s.dead=true;}
+  if(rnd()<0.02*dt/24*(G.research.sterile?0.3:1)&&!s.infected)s.infected=true;
+  if(rnd()<0.10*dt/24){const k=GENKEYS[RI(8)][0];s.genes[k]=clamp(s.genes[k]+(rnd()<.5?-1:1),5,95);}
+ }
+ const nd=G.spec.filter(s=>!s.dead);
+ if(nd.length!==G.spec.length){toast('☠ Штамм погиб: слишком тяжёлые условия. Удаляем из коллекции.');G.spec=nd;if(sel>=G.spec.length)sel=0;}
+ checkMissions();
+}
+function newDay(){G.day++;}
+function checkMissions(){
+ G.missions.forEach(m=>{if(!m.done&&m.c()){m.done=true;G.money+=m.r;toast('📋 Заказ выполнен: +'+m.r+' ₽');rollOneMission();}});
+}
+const MISSIONS=[
+ ['Штамм с термостойкостью ≥ 80',()=>G.spec.some(s=>s.genes.heat>=80),300],
+ ['Штамм с холодостойкостью ≥ 80',()=>G.spec.some(s=>s.genes.cold>=80),300],
+ ['Популяция ≥ 1 000 000 особей',()=>G.spec.some(s=>s.pop>=1e6),250],
+ ['Гибрид разных групп (3-е поколение+)',()=>G.spec.some(s=>s.hybrid&&s.gen>=3),450],
+ ['Антибиотикоустойчивость ≥ 70',()=>G.spec.some(s=>s.genes.resist>=70),350],
+ ['Кислотоустойчивость ≥ 85',()=>G.spec.some(s=>s.genes.acid>=85),350],
+ ['10 видов в коллекции',()=>G.spec.length>=10,200],
+ ['Потомок 5-го поколения',()=>G.spec.some(s=>s.gen>=5),400],
+ ['Фотосинтез ≥ 90',()=>G.spec.some(s=>s.genes.photo>=90),380],
+ ['Популяция ≥ 10 000 000',()=>G.spec.some(s=>s.pop>=1e7),450]
+];
+function rollOneMission(){const left=MISSIONS.filter(m=>!G.missions.some(x=>x[0]===m[0]));
+ if(left.length)G.missions=G.missions.filter(m=>!m.done).concat([{t:left[RI(left.length)][0],r:left[RI(left.length)][2],c:MISSIONS.find(m=>m[0]===left[RI(left.length)][0])[1],done:false}]);}
+function rollMissions(){G.missions=[];for(let i=0;i<3;i++)rollOneMission();}
 
-/* ================== ПОВЕРХНОСТЬ ================== */
-function initSurface(p){
-  if(p.init)return;
-  const rnd=mulberry32(G.seed*131+p.i*7717);
-  p.shipX=120+rnd()*(SW-260);
-  p.buildings=[];p.dug={};p.ores=[];
-  for(let k=0;k<16;k++)p.ores.push({gx:2+((rnd()*(COLS-4))|0),gy:1+((rnd()*(ROWS-1))|0),amt:6+((rnd()*12)|0),seen:false});
-  p.pools=[];
-  if(p.water>=40){const n=Math.round(p.water/14);for(let k=0;k<n;k++)p.pools.push({x:60+rnd()*(SW-120),w:36+rnd()*70});}
-  p.astr={x:p.shipX+26,cell:null,o2:100,inShip:true,task:null,path:null,pi:0,moving:false,tCell:null,walkT:0};
-  p.init=true;
-}
-const dug=(p,gx,gy)=>gx>=0&&gx<COLS&&gy>=0&&gy<ROWS&&p.dug[gx+','+gy]===true;
-function veinAt(p,gx,gy){return p.ores.find(o=>o.gx===gx&&o.gy===gy);}
-function surfBusy(p,x){return Math.abs(x-p.shipX)<44||p.buildings.some(b=>b.surf&&Math.abs(b.x-x)<34);}
-function cellBusy(p,gx,gy){return p.buildings.some(b=>!b.surf&&b.gx===gx&&b.gy===gy);}
-function bfsPath(p,from,to){
-  if(from===to)return[from];
-  const prev={};prev[from]=null;const q=[from];
-  while(q.length){const n=q.shift();
-    let gx,gy,s=false;
-    if(n[0]==='s'){gx=+n.slice(1);s=true;}else{const t=n.split(',');gx=+t[0];gy=+t[1];}
-    const nb=[];
-    if(s){nb.push('s'+(gx-1),'s'+(gx+1));if(dug(p,gx,0))nb.push(gx+',0');}
-    else{
-      if(dug(p,gx+1,gy))nb.push((gx+1)+','+gy);
-      if(dug(p,gx-1,gy))nb.push((gx-1)+','+gy);
-      if(dug(p,gx,gy+1))nb.push(gx+','+(gy+1));
-      if(dug(p,gx,gy-1))nb.push(gx+','+(gy-1));
-      if(gy===0)nb.push('s'+gx);
-    }
-    for(const m of nb)if(!(m in prev)){prev[m]=n;if(m===to){q.length=0;break;}q.push(m);}
-  }
-  if(!(to in prev))return null;
-  const path=[];let n=to;while(n){path.unshift(n);n=prev[n];}return path;
-}
-const nodePos=k=>{if(k[0]==='s')return{x:cellCx(+k.slice(1)),y:SGY-14};const t=k.split(',');return{x:cellCx(+t[0]),y:cellY(+t[1])+CELL/2};};
+/* ================ ЭКСПЕРИМЕНТЫ ================ */
+function sow(){const s=G.spec[sel];const cost=Math.ceil(s.pop*0.05)+5;
+ if(G.money<cost){toast('Нужно '+cost+' ₽ на питательную среду');return;}
+ G.money-=cost;s.pop=Math.min(s.pop*1.35+50,GRP[s.grp].cap);toast('🧫 Посев: популяция +35%');refresh();}
+function stain(){const s=G.spec[sel];if(G.money<40){toast('Нужно 40 ₽ на красители');return;}
+ G.money-=40;G.sci+=2;toast('🎨 Окрашивание: генофонд изучен (+2 науки)');refresh();}
+function mutagen(kind){
+ if(!G.research.mutagen){toast('Сначала изучи «Мутагенез»');return;}
+ const s=G.spec[sel];const cost={uv:60,chem:80,rad:120}[kind];
+ if(G.money<cost){toast('Нужно '+cost+' ₽');return;}
+ G.money-=cost;G.sci+=3;
+ const k=GENKEYS[RI(8)][0];
+ const d={uv:12,chem:10,rad:16}[kind]*(1-(s.genes.mut-50)/250);
+ if(rnd()<0.12){s.pop*=0.6;toast('☢ Мутагенез: часть колонии погибла (-40%)');}
+ else{s.genes[k]=clamp(Math.round(s.genes[k]+(rnd()<.5?-1:1)*d),5,95);toast('☢ Мутаген «'+{uv:'УФ',chem:'EMS',rad:'радиация'}[kind]+'»: ген «'+gname(k)+'» изменён');}
+ refresh();}
+function stress(kind){
+ const s=G.spec[sel];if(s.pop<10){toast('Слишком малая популяция для стресс-теста');return;}
+ const map={heat:['heat','термостойкость'],cold:['cold','холодостойкость'],acid:['acid','кислотоустойчивость'],
+  salt:['acid','солеустойчивость'],ab:['resist','антибиотикоустойчивость'],light:['light','светоустойчивость']};
+ const[key,nm]=map[kind];
+ const mortal=clamp(0.5-s.genes[key]/180,0.05,0.6);
+ s.pop*=(1-mortal);s.genes[key]=clamp(s.genes[key]+RI(7)+2,5,95);G.sci+=5;
+ toast('🧪 Стресс-тест («'+nm+'»): потери '+Math.round(mortal*100)+'%, выжившие устойчивее (+5 науки)');refresh();}
+function selection(){
+ if(!G.research.select){toast('Сначала изучи «Искусственный отбор»');return;}
+ const s=G.spec[sel];if(s.pop<100){toast('Нужна популяция ≥ 100');return;}
+ let bk=null,bv=-1;GENKEYS.forEach(([k])=>{if(s.genes[k]>bv){bv=s.genes[k];bk=k;}});
+ s.pop*=0.75;s.genes[bk]=clamp(s.genes[bk]+6,5,95);
+ toast('🌱 Отбор: ген «'+gname(bk)+'» усилен (колония прорежена)');refresh();}
+function cryo(){const s=G.spec[sel];if(!G.research.cryo){toast('Сначала изучи «Криокапсула»');return;}
+ s.frozen=!s.frozen;toast(s.frozen?'❄ Образец законсервирован (рост остановлен)':'🔆 Образец разморожен');refresh();}
+function autoclave(){const s=G.spec[sel];if(!G.research.autoclave){toast('Сначала изучи «Автоклав»');return;}
+ if(!s.infected){toast('Образец чист');return;}s.infected=false;toast('🔥 Автоклав: заражение уничтожено');refresh();}
+function centrifuge(){const s=G.spec[sel];if(G.money<100){toast('Нужно 100 ₽');return;}
+ G.money-=100;G.sci+=6;s.pop*=0.9;toast('⚙ Центрифуга: выделена ДНК (+6 науки, популяция -10%)');refresh();}
+function crispr(){
+ if(!G.research.crispr){toast('Сначала изучи «CRISPR»');return;}
+ const gi=+document.getElementById('cris_gene').value,delta=+document.getElementById('cris_val').value;
+ const s=G.spec[sel],k=GENKEYS[gi][0];const cost=120+Math.abs(delta)*2;
+ if(G.money<cost){toast('Нужно '+cost+' ₽');return;}
+ G.money-=cost;s.genes[k]=clamp(s.genes[k]+delta,5,95);G.sci+=2;
+ toast('🧬 CRISPR: ген «'+gname(k)+'» изменён на '+delta);closeModal();refresh();}
+function cross(){
+ const A=sp(+document.getElementById('ha').value),B=sp(+document.getElementById('hb').value);
+ if(!A||!B||A===B){toast('Выбери два разных образца');return;}
+ if(!G.research.intergroup&&A.grp!==B.grp){toast('Межгрупповые гибриды запрещены — нужно исследование');return;}
+ const cost=150;if(G.money<cost){toast('Нужно 150 ₽');return;}
+ G.money-=cost;G.sci+=4;
+ const sameGrp=A.grp===B.grp;
+ const p=sameGrp?0.9:(G.research.intergroup?0.45:0);
+ if(rnd()>p){toast('💔 Скрещивание не удалось ('+Math.round(p*100)+'% шанс)');closeModal();return;}
+ const g={};GENKEYS.forEach(([k])=>{g[k]=clamp(Math.round((A.genes[k]+B.genes[k])/2+(rnd()*24-12)),5,95);});
+ const n1=A.n.split(' ')[0].slice(0,9),n2=(B.n.split(' ')[1]||B.n.split(' ')[0]).slice(-7);
+ const child=addSpec(n1+'-'+n2,A.grp,sameGrp?g:g,120);
+ child.gen=Math.max(A.gen,B.gen)+1;child.hybrid=!sameGrp;child.grp=rnd()<0.75?A.grp:(rnd()<.5?A.grp:B.grp);
+ child.hue=Math.round(((A.hue+B.hue)/2+RI(40)-20)%360);
+ toast('🎉 Гибрид «'+child.n+'» получен! Поколение '+child.gen);closeModal();refresh();select(G.spec.length-1);}
+function sell(){const s=G.spec[sel];const v=populationValue(s);G.money+=v;
+ toast('💰 Штамм продан за '+v+' ₽');G.spec.splice(sel,1);if(sel>=G.spec.length)sel=0;refresh();}
+function buy(i){const c=G.catalog[i];if(G.money<c.price){toast('Не хватает денег');return;}
+ G.money-=c.price;addSpec(c.n.split(' · ')[0]+' «'+c.n.split(' · ')[1]+'»',c.grp,{...c.genes},500);
+ toast('✅ Образец куплен и посеян');closeModal();refresh();}
+function buyEquip(i){const e=RESEARCH[i];if(G.research[e.k]){return;}
+ if(G.sci<e.c){toast('Нужно '+e.c+' науки');return;}
+ G.sci-=e.c;G.research[e.k]=true;toast('📚 Изучено: '+e.n);closeModal();refresh();}
+function publish(){if(G.sci<10){toast('Нужно минимум 10 науки');return;}
+ G.money+=G.sci*4;toast('📄 Статья опубликована: +'+(G.sci*4)+' ₽');G.sci=0;refresh();}
+const RESEARCH=[
+ {k:'sterile',n:'Стерильная камера',c:20,d:'Заражения втрое реже'},
+ {k:'mutagen',n:'Мутагенез',c:25,d:'Открывает УФ/EMS/радиацию'},
+ {k:'pcr',n:'ПЦР-секвенирование',c:35,d:'Точные гены видны сразу'},
+ {k:'autoclave',n:'Автоклав',c:20,d:'Уничтожение заражений'},
+ {k:'select',n:'Искусственный отбор',c:40,d:'Усиление лучшего гена'},
+ {k:'cryo',n:'Криокапсула',c:30,d:'Консервация образцов'},
+ {k:'photor',n:'Фотобиореактор',c:50,d:'Скорость роста ×1.5'},
+ {k:'crispr',n:'CRISPR-Cas9',c:80,d:'Точечное редактирование генов'},
+ {k:'intergroup',n:'Межгрупповые гибриды',c:100,d:'Скрещивание разных групп'}
+];
 
-/* ================== ЗАДАНИЯ ================== */
-function setTask(p,t){const a=p.astr;a.task=t;a.path=null;a.pi=0;t.phase='walk';t.prog=0;t.dur=taskDur(p,t);}
-function taskDur(p,t){
-  const dr=G.research.done.drill;
-  if(t.type==='dig')return dr?1.2:2.5;
-  if(t.type==='deep')return dr?1.6:3;
-  if(t.type==='scan')return 8;
-  if(t.type==='build')return BUILDS[t.build].time;
-  return 0.5;
-}
-function assignBuild(p,key,mw){
-  const b=BUILDS[key],a=p.astr;
-  if(a.inShip){pushMsg('Сначала выйди из корабля');return;}
-  if(a.task){pushMsg('У космонавта уже есть задание');return;}
-  let target,cell=null,surf;
-  if(mw.y<SGY){
-    surf=true;const x=clamp(mw.x,20,SW-20);
-    if(surfBusy(p,x)){pushMsg('Здесь уже строение или корабль');return;}
-    target='s'+Math.floor(x/CELL);cell=null;
-  }else{
-    surf=false;
-    const gx=clamp(Math.floor(mw.x/CELL),0,COLS-1),gy=clamp(Math.floor((mw.y-SGY)/CELL),0,ROWS-1);
-    if(!dug(p,gx,gy)){pushMsg('Сначала прокопай здесь туннель');return;}
-    if(cellBusy(p,gx,gy)){pushMsg('Клетка занята');return;}
-    target=gx+','+gy;cell={gx,gy};
-  }
-  if(G.res.metal<b.metal){pushMsg('Мало металла: нужно '+b.metal);return;}
-  G.res.metal-=b.metal;placing=null;
-  setTask(p,{type:'build',build:key,x:mw.y<SGY?clamp(mw.x,20,SW-20):null,cell,surf,cost:b.metal});
-  pushMsg('🛠 Задание: установить «'+b.n+'»');
-  refreshUI();
-}
-function refundBuild(t){if(t&&t.type==='build'){G.res.metal+=t.cost;pushMsg('Стройка отменена, металл возвращён');}}
-function cancelTask(){const p=G.planets[G.cur],a=p.astr;if(!a.task)return;refundBuild(a.task);a.task=null;a.path=null;a.moving=false;refreshUI();}
-function collectVein(p,gx,gy){
-  const v=veinAt(p,gx,gy);
-  if(v&&v.amt>0){G.res.metal+=v.amt;v.amt=0;v.seen=true;pushMsg('⛏ Богатая жила! +' +v.amt+' металла');}
-  else{G.res.metal+=1;}
-}
-function finishTask(p,t){
-  const a=p.astr;
-  if(t.type==='dig'){
-    if(a.cell==null){const gx=Math.floor(a.x/CELL);if(!dug(p,gx,0)){p.dug[gx+',0']=true;collectVein(p,gx,0);pushMsg('🕳 Вход в туннель прорыт');}else{G.res.metal+=1;pushMsg('⛏ Грунт собран: +1');}}
-    else{const c=a.cell;const tries=[[0,1],[1,0],[-1,0]];
-      let done=false;
-      for(const[dx,dy]of tries){const nx=c.gx+dx,ny=c.gy+dy;
-        if(dug(p,nx,ny))continue;
-        const maxD=G.research.done.drill?ROWS-1:3;
-        if(ny>maxD){continue;}
-        p.dug[nx+','+ny]=true;collectVein(p,nx,ny);done=true;break;}
-      if(!done)pushMsg('Вокруг всё прокопано (или нужен бур глубже)');
-    }
-  }else if(t.type==='deep'){
-    if(a.cell==null){const gx=Math.floor(a.x/CELL);if(!dug(p,gx,0)){p.dug[gx+',0']=true;collectVein(p,gx,0);pushMsg('🕳 Прорыт вход в туннель');}else pushMsg('Вход уже есть — спустись стрелкой вниз');}
-    else{const c=a.cell,maxD=G.research.done.drill?ROWS-1:3;
-      if(c.gy+1>maxD){pushMsg('Без бура глубже ряда '+(maxD+1)+' не пройти — изучи «Бур»');return;}
-      if(dug(p,c.gx,c.gy+1)){pushMsg('Ниже уже прокопано');return;}
-      p.dug[c.gx+','+(c.gy+1)]=true;collectVein(p,c.gx,c.gy+1);pushMsg('🕳 Углубление: ряд '+(c.gy+2));
-    }
-  }else if(t.type==='scan'){
-    const sc=p.buildings.find(b=>b.type==='scanner');
-    let n=0;
-    if(sc)for(const o of p.ores){if(Math.abs(cellCx(o.gx)-sc.x)<340&&!o.seen){o.seen=true;n++;}}
-    pushMsg('📡 Сканер нашёл жил: '+n);
-  }else if(t.type==='build'){
-    const key=t.build;
-    p.buildings.push({type:key,surf:t.surf,x:t.x,gx:t.cell?t.cell.gx:null,gy:t.cell?t.cell.gy:null});
-    pushMsg('✅ Установлено: '+BUILDS[key].n);
-  }
-}
-function taskTick(dt){
-  const p=G.planets[G.cur],a=p.astr,t=a.task;
-  if(t.phase==='walk'){
-    if(!a.path){
-      let to;
-      if(t.type==='return')to='s'+Math.floor(p.shipX/CELL);
-      else if(t.type==='scan'){const sc=p.buildings.find(b=>b.type==='scanner');to='s'+Math.floor(sc.x/CELL);}
-      else if(t.surf)to='s'+Math.floor(t.x/CELL);
-      else to=t.cell.gx+','+t.cell.gy;
-      a.path=bfsPath(p,a.cell?a.cell.gx+','+a.cell.gy:'s'+Math.floor(a.x/CELL),to);
-      if(!a.path){pushMsg('Нет пути к цели');refundBuild(t);a.task=null;a.path=null;refreshUI();return;}
-      a.pi=0;
-    }
-    if(a.pi>=a.path.length){a.path=null;t.phase='work';t.prog=0;return;}
-    const np=nodePos(a.path[a.pi]);
-    const sp=a.cell?70:95;
-    const dx=np.x-a.x,dy=np.y-a.y,d=Math.hypot(dx,dy);
-    if(d<5){
-      if(a.path[a.pi][0]==='s')a.cell=null;
-      else{const q=a.path[a.pi].split(',');a.cell={gx:+q[0],gy:+q[1]};}
-      a.pi++;
-    }else{a.x+=dx/d*sp*dt;a.y=lerpY(a,np.y,dt);}
-  }else if(t.phase==='work'){
-    t.prog+=dt;
-    if(t.prog>=t.dur){finishTask(p,t);a.task=null;refreshUI();}
-  }
-}
-function lerpY(a,ty,dt){a.y=ty;} // позиция по Y меняется на узлах сетки
-function manualTick(dt){
-  const p=G.planets[G.cur],a=p.astr;
-  if(a.moving){
-    const np=a.cell?{x:cellCx(a.cell.gx),y:cellY(a.cell.gy)+CELL/2}:null;
-    if(np){const d=Math.hypot(np.x-a.x,np.y-a.y);
-      if(d<5){a.moving=false;}else{const sp=(p.buildings.some(b=>b.type==='ladder'&&b.gx===a.cell.gx)?115:70);a.x+=(np.x-a.x)/d*sp*dt;}}
-    return;
-  }
-  const sp=95*dt;
-  if(a.cell==null){
-    if(keys['ArrowLeft']){a.x-=sp;a.walkT+=dt;}
-    if(keys['ArrowRight']){a.x+=sp;a.walkT+=dt;}
-    a.x=clamp(a.x,12,SW-12);
-    const gx=Math.floor(a.x/CELL);
-    if(keys['ArrowDown']&&dug(p,gx,0)){a.cell={gx,gy:0};a.moving=true;}
-  }else{
-    const c=a.cell;
-    const go=(gx,gy)=>{if(dug(p,gx,gy)&&gy>=0&&gy<ROWS){a.cell={gx,gy};a.moving=true;}};
-    if(keys['ArrowLeft'])go(c.gx-1,c.gy);
-    if(keys['ArrowRight'])go(c.gx+1,c.gy);
-    if(keys['ArrowUp']){if(c.gy===0){a.cell=null;a.x=cellCx(c.gx);}else go(c.gx,c.gy-1);}
-    if(keys['ArrowDown'])go(c.gx,c.gy+1);
-  }
-}
-function astrTick(dt){
-  const p=G.planets[G.cur],a=p.astr;
-  if(a.inShip){a.o2=Math.min(100,a.o2+25*dt);return;}
-  const room=a.cell&&p.buildings.some(b=>b.type==='room'&&b.gx===a.cell.gx&&b.gy===a.cell.gy);
-  const nearO2=p.buildings.some(b=>b.type==='o2'&&b.surf&&Math.abs(b.x-a.x)<80&&!a.cell);
-  if(room)a.o2=Math.min(100,a.o2+8*dt);
-  else if(nearO2)a.o2=Math.min(100,a.o2+12*dt);
-  else if(a.cell&&p.buildings.some(b=>b.type==='airlock'))a.o2=Math.min(100,a.o2+2.5*dt);
-  else a.o2-=(a.cell?0.45:0.35)*dt;
-  if(a.o2<=30&&!a.warned30){a.warned30=true;pushMsg('⚠ Кислород 30%');}
-  if(a.o2<=10&&!a.warned10){a.warned10=true;pushMsg('⚠⚠ Кислород почти кончился! Возвращаю в корабль');setTask(p,{type:'return'});}
-  if(a.o2>35){a.warned30=false;a.warned10=false;}
-  if(a.o2<5){a.o2=5;setTask(p,{type:'return'});}
-  if(a.task)taskTick(dt);else manualTick(dt);
+/* ================ ПАНЕЛИ ================ */
+function closeModal(){document.getElementById('modal').style.display='none';}
+function openModal(html){document.getElementById('mbox').innerHTML=html+'<div style="text-align:right;margin-top:8px"><button class="btn" onclick="closeModal()">Закрыть</button></div>';document.getElementById('modal').style.display='flex';}
+function showCatalog(){let h='<h2>🛒 Каталог образцов ('+G.catalog.length+' позиций)</h2>';
+ G.catalog.forEach((c,i)=>{h+='<div class="card"><b>'+c.n+'</b> <span class="tag" style="color:'+GRP[c.grp].col+'">'+GRP[c.grp].n+'</span><br>'+
+  '<span class="stat">жара '+c.genes.heat+' · холод '+c.genes.cold+' · кислота '+c.genes.acid+' · рост '+c.genes.grow+' · фотосинтез '+c.genes.photo+'</span><br>'+
+  '<button class="btn" onclick="buy('+i+')">Купить за '+c.price+' ₽</button></div>';});
+ openModal(h);}
+function showHybrid(){const opts=G.spec.map((s,i)=>'<option value="'+s.id+'">'+s.n+' ('+GRP[s.grp].n+', пок. '+s.gen+')</option>').join('');
+ openModal('<h2>🧪 Гибридизация</h2><p>Скрещивание усредняет гены родителей и добавляет случайные мутации. Родство повышает шанс успеха: одна группа — 90%, разные — 45% (нужно исследование).</p>'+
+ '<div class="card">Родитель A:<br><select id="ha">'+opts+'</select><br><br>Родитель B:<br><select id="hb">'+opts+'</select><br><br>'+
+ '<button class="btn gold" onclick="cross()">🧬 Скрестить (150 ₽)</button></div>');}
+function showMissions(){let h='<h2>📋 Заказы грантодателей</h2>';
+ G.missions.forEach(m=>{h+='<div class="card">'+(m.done?'✅ ':'▫️ ')+m.t+' <b style="float:right;color:#7ef0b2">'+m.r+' ₽</b></div>';});
+ openModal(h);}
+function showResearch(){let h='<h2>📚 Научные исследования (наука: '+Math.floor(G.sci)+')</h2>';
+ RESEARCH.forEach((r,i)=>{const d=G.research[r.k];
+  h+='<div class="card"><b>'+r.n+'</b> <span class="stat">— '+r.d+'</span> '+(d?'<b style="color:#7ef0b2">✔</b>':'<button class="btn" onclick="buyEquip('+i+')">'+r.c+' науки</button>')+'</div>';});
+ openModal(h);}
+function select(i){sel=i;viewMicro();refresh();}
+function viewLab(){scene='lab';refresh();}
+function viewMicro(){if(!G.spec.length)return;scene='micro';refresh();}
+
+function refresh(){
+ document.getElementById('money').innerHTML='<b>'+G.money+' ₽</b>';
+ document.getElementById('sci').innerHTML='🔬 наука: <b>'+Math.floor(G.sci)+'</b>';
+ document.getElementById('day').innerHTML='📅 день '+G.day;
+ document.getElementById('count').innerHTML='📦 штаммов: '+G.spec.length;
+ const el=document.getElementById('spec');
+ el.innerHTML=G.spec.map((s,i)=>'<div class="s'+(i===sel?' sel':'')+'" onclick="select('+i+')">'+
+  '<b>'+s.n+'</b>'+(s.frozen?' ❄':'')+(s.infected?' 🦠':'')+'<br><span class="tag">'+GRP[s.grp].n+' · пок. '+s.gen+'</span><span style="color:'+GRP[s.grp].col+'">'+fmt(s.pop)+'</span></div>').join('')||'<i>Пусто. Купи в каталоге.</i>';
+ const s=G.spec[sel],pn=document.getElementById('panel');
+ if(!s||scene!=='micro'){pn.innerHTML='<i>Выбери образец</i>';return;}
+ const exact=G.research.pcr,rd=v=>exact?Math.round(v):Math.round(v/10)*10;
+ const f=fitness(s);
+ let bars=GENKEYS.map(([k,n,c])=>'<div class="g"><span style="width:150px;display:inline-block">'+n+'</span><span class="bar"><i style="width:'+s.genes[k]+'%;background:'+c+'"></i></span><b>'+rd(s.genes[k])+'</b></div>').join('');
+ pn.innerHTML='<h3>'+s.n+'</h3><div class="stat">'+GRP[s.grp].n+' · поколение '+s.gen+' · '+(s.hybrid?'гибрид':'')+'<br>'+
+  'Популяция: <b>'+fmt(s.pop)+'</b> из '+fmt(GRP[s.grp].cap)+'<br>Пригодность среды: <b style="color:'+(f>0.6?'#7ef0b2':f>0.3?'#fde047':'#f87171')+'">'+Math.round(f*100)+'%</b>'+
+  (s.infected?'<br><span style="color:#f87171">🦠 Заражение! Нужен автоклав</span>':'')+(s.frozen?'<br>❄ законсервирован':'')+'</div>'+
+  '<h3>Условия среды</h3>'+
+  'Температура: '+Math.round(s.cond.temp)+' °C<input type="range" min="0" max="60" value="'+s.cond.temp+'" oninput="G.spec[sel].cond.temp=+this.value;refresh()">'+
+  'pH: '+(+s.cond.ph).toFixed(1)+'<input type="range" min="0" max="14" step="0.5" value="'+s.cond.ph+'" oninput="G.spec[sel].cond.ph=+this.value;refresh()">'+
+  'Свет: '+Math.round(s.cond.light)+'%<input type="range" min="0" max="100" value="'+s.cond.light+'" oninput="G.spec[sel].cond.light=+this.value;refresh()">'+
+  '<div>Среда: <select onchange="G.spec[sel].cond.medium=this.value;refresh()">'+Object.keys(MED).map(m=>'<option value="'+m+'"'+(s.cond.medium===m?' selected':'')+'>'+MED[m]+'</option>').join('')+'</select> '+
+  '<label><input type="checkbox" onchange="G.spec[sel].cond.ab=this.checked;refresh()"> антибиотик</label></div>'+
+  '<h3>Геном'+(exact?' (ПЦР)':' (±10)')+'</h3>'+bars+
+  '<h3>Эксперименты</h3><div class="row">'+
+  '<button class="btn" onclick="sow()">🧫 Посев</button>'+
+  '<button class="btn" onclick="stain()">🎨 Окрашивание</button>'+
+  '<button class="btn" onclick="stress(\'heat\')">🔥 Жара</button>'+
+  '<button class="btn" onclick="stress(\'cold\')">🧊 Холод</button>'+
+  '<button class="btn" onclick="stress(\'acid\')">🧪 Кислота</button>'+
+  '<button class="btn" onclick="stress(\'salt\')">🧂 Соль</button>'+
+  '<button class="btn" onclick="stress(\'ab\')">💊 Антибиотик</button>'+
+  '<button class="btn" onclick="stress(\'light\')">☀ UV-свет</button>'+
+  '<button class="btn" onclick="mutagen(\'uv\')" '+(G.research.mutagen?'':'disabled')+'>☢ УФ</button>'+
+  '<button class="btn" onclick="mutagen(\'chem\')" '+(G.research.mutagen?'':'disabled')+'>☣ EMS</button>'+
+  '<button class="btn" onclick="mutagen(\'rad\')" '+(G.research.mutagen?'':'disabled')+'>💥 Радиация</button>'+
+  '<button class="btn" onclick="centrifuge()">⚙ Центрифуга</button>'+
+  '<button class="btn" onclick="selection()" '+(G.research.select?'':'disabled')+'>🌱 Отбор</button>'+
+  '<button class="btn" onclick="autoclave()" '+(G.research.autoclave?'':'disabled')+'>🔥 Автоклав</button>'+
+  '<button class="btn" onclick="cryo()" '+(G.research.cryo?'':'disabled')+'>❄ Крио</button>'+
+  '<button class="btn gold" onclick="showHybrid()">🧪 Скрестить</button>'+
+  '<button class="btn" onclick="sell()">💰 Продать ('+populationValue(s)+' ₽)</button></div>'+
+  (G.research.crispr?'<h3>🧬 CRISPR</h3><select id="cris_gene">'+GENKEYS.map((g,i)=>'<option value="'+i+'">'+g[1]+'</option>').join('')+'</select>'+
+  '<input type="range" min="-20" max="20" value="10" id="cris_val"><button class="btn" onclick="crispr()">Применить (120+ ₽)</button>':'');
 }
 
-/* ================== ОБНОВЛЕНИЕ ================== */
+/* ================ РЕНДЕР: ЛАБОРАТОРИЯ ================ */
+function drawDish(x,y,r,sp2,selected){
+ ctx.save();
+ ctx.fillStyle='rgba(0,0,0,0.5)';ctx.beginPath();ctx.ellipse(x,y+r*0.35,r*1.02,r*0.5,0,0,7);ctx.fill();
+ const gr=ctx.createLinearGradient(x,y-r,y+r);
+ gr.addColorStop(0,'#dfe9f5');gr.addColorStop(0.5,'#b9c8dd');gr.addColorStop(1,'#8fa3bd');
+ ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
+ const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#7fc4e8',soil:'#6b4f35',bark:'#8a6a45'}[sp2?sp2.cond.medium:'agar'];
+ ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(x,y,r*0.82,r*0.42,0,0,7);ctx.fill();
+ const g2=ctx.createRadialGradient(x-r*0.3,y-r*0.25,r*0.1,x,y,r);
+ g2.addColorStop(0,'rgba(255,255,255,0.55)');g2.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
+ if(sp2){
+  const col=GRP[sp2.grp].col,n=Math.min(14,3+Math.log10(sp2.pop+1)*3);
+  for(let i=0;i<n;i++){const a=i*2.4+t*0.3,rr=r*0.55*Math.sqrt((i+1)/n);
+   drawCell(x+Math.cos(a)*rr,y+Math.sin(a)*rr*0.5,4+sp2.genes.grow*0.05,col,sp2.grp);}
+  ctx.strokeStyle=selected?'#5b8ff0':'rgba(120,160,255,0.35)';ctx.lineWidth=selected?3:1.5;
+  ctx.beginPath();ctx.ellipse(x,y,r*1.06,r*0.6,0,0,7);ctx.stroke();
+  txt(sp2.n.slice(0,18),x,y+r+14,'#cfe0ff',11,'center');
+ }
+ ctx.restore();
+}
+function renderLab(){
+ const g1=ctx.createLinearGradient(0,0,0,H);
+ g1.addColorStop(0,'#0e1a33');g1.addColorStop(1,'#05070f');
+ ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){ctx.fillStyle='rgba(60,90,160,0.05)';ctx.fillRect(80+i*220,30,90,170);}
+ txt('ОКНО',100,60,'rgba(140,180,255,0.25)',14);
+ // пол
+ ctx.fillStyle='#1a2238';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H-140);ctx.lineTo(W,H-190);ctx.lineTo(W,H);ctx.fill();
+ ctx.strokeStyle='rgba(90,120,200,0.12)';
+ for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*W/10,H);ctx.lineTo(i*W/10+80,H-160);ctx.stroke();}
+ // стол
+ ctx.fillStyle='#26314f';ctx.fillRect(60,300,W-120,26);
+ ctx.fillStyle='#151d33';ctx.fillRect(60,326,40,H-360);ctx.fillRect(W-100,326,40,H-360);
+ const g2=ctx.createLinearGradient(0,300,0,326);g2.addColorStop(0,'#33436e');g2.addColorStop(1,'#1c2745');
+ ctx.fillStyle=g2;ctx.fillRect(60,300,W-120,26);
+ txt('СТОЛ ДЛЯ КУЛЬТУР',W/2,318,'rgba(160,190,255,0.4)',11,'center');
+ // полка
+ ctx.fillStyle='#1e2a4a';ctx.fillRect(90,150,W-180,10);
+ const list=G.spec.slice(0,12);
+ list.forEach((s,i)=>{const r=3+Math.min(12,Math.log10(s.pop+1)*3);
+  drawDish(150+(i%6)*160,110+Math.floor(i/6)*120,r*0.9,s,i===sel);});
+ if(!list.length)txt('Посети каталог — купи первые образцы',W/2,140,'#8fa4c8',14,'center');
+ txt('🏛 Лаборатория — кликни по чашке Петри, чтобы взять образец под микроскоп',W/2,H-24,'rgba(160,190,255,0.5)',12,'center');
+}
+/* ================ РЕНДЕР: МИКРОСКОП ================= */
+function drawCell(x,y,s,col,grp){
+ if(grp==='bacteria'){
+  ctx.save();ctx.translate(x,y);ctx.rotate(x*0.05);
+  const g=ctx.createRadialGradient(-s*0.3,-s*0.3,s*0.2,0,0,s*1.4);
+  g.addColorStop(0,'#ffffff');g.addColorStop(0.3,col);g.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-s*1.5,-s*0.55,s*3,s*1.1,s*0.55);ctx.fill();ctx.restore();
+ }else if(grp==='protozoa'){
+  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(x+2,y+3,s*1.2,s*0.9,0,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(x-s*0.3,y-s*0.3,s*0.2,x,y,s*1.4);
+  g.addColorStop(0,'#fff5f5');g.addColorStop(0.35,col);g.addColorStop(1,'rgba(90,20,40,0.5)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,s*1.3,s*1.0,Math.sin(x)*0.3,0,7);ctx.fill();
+  ctx.fillStyle='rgba(140,40,70,0.85)';ctx.beginPath();ctx.arc(x+s*0.35,y-s*0.15,s*0.3,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(x-s*0.4,y-s*0.3,s*0.2,0,7);ctx.fill();
+ }else if(grp==='algae'){
+  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.arc(x+2,y+3,s,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(x-s*0.3,y-s*0.4,s*0.1,x,y,s*1.3);
+  g.addColorStop(0,'#eafff0');g.addColorStop(0.4,col);g.addColorStop(1,'rgba(10,60,30,0.6)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill();
+  ctx.fillStyle='rgba(30,140,70,0.8)';ctx.beginPath();ctx.arc(x+s*0.3,y+s*0.1,s*0.4,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(x-s*0.35,y-s*0.35,s*0.22,0,7);ctx.fill();
+ }else if(grp==='fungi'){
+  ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineCap='round';
+  for(let i=0;i<4;i++){const a=i*1.6+Math.sin(x)*0.5;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*s*2.4,y+Math.sin(a)*s*2);ctx.stroke();}
+  ctx.fillStyle=col;for(let i=0;i<3;i++){const a=i*2+Math.sin(x)*0.5;
+   ctx.beginPath();ctx.arc(x+Math.cos(a)*s*2.4,y+Math.sin(a)*s*2,s*0.45,0,7);ctx.fill();}
+ }else{
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,y+s);ctx.quadraticCurveTo(x-s,y-s,x,y-s*2);ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-s*2.1,s*0.5,0,7);ctx.fill();
+ }
+}
+function renderMicro(){
+ const s=G.spec[sel]||G.spec[0];if(!s)return;
+ const col=GRP[s.grp].col;
+ const g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,W*0.62);
+ g.addColorStop(0,s.cond.temp>40?'#2a1008':s.cond.temp<10?'#0a1a2c':'#0d2038');
+ g.addColorStop(1,'#04060c');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // подсветка под углом
+ const lg=ctx.createRadialGradient(W*0.38,H*0.3,40,W*0.38,H*0.3,420);
+ lg.addColorStop(0,'rgba(255,255,255,0.10)');lg.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+ // чаша
+ ctx.save();ctx.translate(W/2,H/2);
+ ctx.fillStyle='rgba(0,0,0,0.6)';ctx.beginPath();ctx.ellipse(10,26,300,220,0,0,7);ctx.fill();
+ const dg=ctx.createRadialGradient(-60,-60,40,0,0,320);
+ dg.addColorStop(0,'rgba(255,255,255,0.16)');dg.addColorStop(1,'rgba(255,255,255,0.02)');
+ ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(0,0,300,220,0,0,7);ctx.fill();
+ const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#4aa8d8',soil:'#5d4430',bark:'#7a5a3a'}[s.cond.medium];
+ ctx.globalAlpha=0.55;ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(0,0,272,196,0,0,7);ctx.fill();ctx.globalAlpha=1;
+ // организм
+ const N=Math.min(9,3+Math.log10(s.pop+1)*2);
+ for(let i=0;i<N;i++){
+  const a=i*2.4+t*(0.2+s.genes.grow*0.004),rr=90+((i*53)%150);
+  const x=Math.cos(a)*rr,y=Math.sin(a)*rr*0.6,sc=26+s.genes.grow*0.35;
+  drawCell(x,y,sc,col,s.grp);
+ }
+ // пузырьки
+ for(let i=0;i<6;i++){const ph=(t*0.4+i*1.7)%1;
+  ctx.fillStyle='rgba(255,255,255,'+(0.25*(1-ph))+')';
+  ctx.beginPath();ctx.arc(-200+i*80,120-ph*180,3+ph*4,0,7);ctx.fill();}
+ ctx.strokeStyle='rgba(190,215,255,0.5)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,300,220,0,0,7);ctx.stroke();
+ ctx.restore();
+ // HUD
+ const f=fitness(s);
+ R(30,60,8,110,'#101a30');R(30,60+110*(1-f),8,110*f,'#7ef0b2');
+ txt('пригодность '+Math.round(f*100)+'%',26,182,'#7ef0b2',11);
+ R(W-200,60,170,8,'#101a30');R(W-200,60,170*s.o2||0,8,'#22d3ee');
+ txt('🌡 '+Math.round(s.cond.temp)+'°C   pH '+(+s.cond.ph).toFixed(1)+'   ☀ '+Math.round(s.cond.light)+'%',W/2,44,'rgba(220,235,255,0.9)',13,'center');
+ txt('🔬 '+s.n+' — поколение '+s.gen+(s.hybrid?' (гибрид)':''),W/2,H-40,'#cfe0ff',15,'center');
+ txt('🖱 покрути условия справа — организм живо отреагирует ростом или вымиранием',W/2,H-20,'rgba(160,190,255,0.5)',11,'center');
+}
+/* ================ ЦИКЛ ================= */
 let last=0;
-function loop(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;elapsed+=dt;update(dt);render();requestAnimationFrame(loop);}
-function update(dt){
-  if(scene==='space'){
-    const T=240*dt;
-    if(keys['ArrowLeft']||keys['a'])ship.vx-=T;
-    if(keys['ArrowRight']||keys['d'])ship.vx+=T;
-    if(keys['ArrowUp']||keys['w'])ship.vy-=T;
-    if(keys['ArrowDown']||keys['s'])ship.vy+=T;
-    ship.vx*=0.97;ship.vy*=0.97;
-    ship.x=clamp(ship.x+ship.vx*dt,20,SPACE_W-20);ship.y=clamp(ship.y+ship.vy*dt,20,SPACE_H-20);
-    cam.x=clamp(ship.x-W/2,0,SPACE_W-W);cam.y=clamp(ship.y-H/2,0,SPACE_H-H);
-  }else if(scene==='surface'&&G.cur>=0){
-    updateSurface(dt);
-  }
-}
-function updateSurface(dt){
-  const p=G.planets[G.cur];
-  const r=G.research;
-  if(r.cur){r.prog+=dt;if(r.prog>=RESLIST[r.cur].t){r.done[r.cur]=true;pushMsg('🔬 Изучено: '+RESLIST[r.cur].n);r.cur=null;r.prog=0;refreshUI();}}
-  const solarN=p.buildings.filter(b=>b.type==='solar').length;
-  const cap=10+solarN*8;
-  G.res.energy=Math.min(cap,G.res.energy+(0.3+solarN*0.5)*dt);
-  const pr=p.buildings.find(b=>b.type==='printer');
-  if(pr){pr.t=(pr.t||0)+dt;if(pr.t>=3){pr.t=0;if(G.res.metal>=1&&G.res.energy>=1){G.res.metal--;G.res.energy--;G.res.parts++;}}}
-  const wg=p.buildings.find(b=>b.type==='watergen');
-  if(wg)G.res.water+=0.6*(p.water/100)*dt;
-  astrTick(dt);
-  // камера
-  const a=p.astr;
-  if(a.inShip){
-    if(keys['ArrowLeft'])cam.x=clamp(cam.x-260*dt,0,SW-W);
-    if(keys['ArrowRight'])cam.x=clamp(cam.x+260*dt,0,SW-W);
-    if(keys['ArrowUp'])cam.y=clamp(cam.y-260*dt,0,WH-H);
-    if(keys['ArrowDown'])cam.y=clamp(cam.y+260*dt,0,WH-H);
-  }else{
-    const tx=clamp(a.x-W/2,0,SW-W);
-    const ty=a.cell?clamp(cellY(a.cell.gy)+CELL/2-H*0.45,0,WH-H):clamp(0,0,WH-H);
-    cam.x+=(tx-cam.x)*Math.min(1,8*dt);
-    cam.y+=(ty-cam.y)*Math.min(1,8*dt);
-  }
-  uiTick(dt);
-}
-let uiT=0;
-function uiTick(dt){uiT+=dt;if(uiT>0.6){uiT=0;updatePanels();}}
-function updatePanels(){
-  const rp=document.getElementById('respanel'),bp=document.getElementById('buildpanel');
-  if(!rp.classList.contains('hidden'))renderResPanel(rp);
-  if(!bp.classList.contains('hidden'))renderBuildPanel(bp);
-}
-
-/* ================== КЛИКИ ================== */
+function loop(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;t+=dt;tick(dt);
+ if(scene==='lab')renderLab();else renderMicro();
+ requestAnimationFrame(loop);}
 cvs.addEventListener('click',e=>{
-  const m=toCvs(e),mw={x:m.x+cam.x,y:m.y+cam.y};
-  if(scene==='space'){
-    for(const p of G.planets){
-      if(Math.hypot(mw.x-p.x,mw.y-p.y)<p.r+10){
-        if(Math.hypot(ship.x-p.x,ship.y-p.y)<140){G.cur=p.i;initSurface(p);scene='surface';cam.x=clamp(p.shipX-W/2,0,SW-W);cam.y=0;refreshUI();pushMsg('Высадка на планету '+(p.i+1));}
-        else pushMsg('Слишком далеко! Подлети ближе.');
-        return;}}
-  }else if(scene==='surface'&&placing){
-    assignBuild(G.planets[G.cur],placing,mw);
-  }
+ const r=cvs.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+ if(scene==='lab'){const list=G.spec.slice(0,12);
+  list.forEach((s,i)=>{const x=150+(i%6)*160,y=110+Math.floor(i/6)*120;
+   if(Math.hypot(mx-x,my-y)<50)select(i);});}
 });
-cvs.addEventListener('mousemove',e=>{const m=toCvs(e);mouse.x=m.x;mouse.y=m.y;});
-
-/* ================== ДЕЙСТВИЯ UI ================== */
-function exitShip(){const p=G.planets[G.cur];if(!p.astr.inShip)return;p.astr.inShip=false;p.astr.x=p.shipX+26;pushMsg('👨‍🚀 Космонавт вышел. Стрелки — идти.');refreshUI();}
-function enterShip(){const p=G.planets[G.cur],a=p.astr;if(a.inShip){pushMsg('Ты уже в корабле');return;}if(a.task){pushMsg('Сначала отмени задание');return;}setTask(p,{type:'return'});refreshUI();}
-function doDig(){const p=G.planets[G.cur],a=p.astr;if(a.inShip){pushMsg('Сначала выйди из корабля');return;}if(a.task||a.moving){pushMsg('Космонавт занят');return;}setTask(p,{type:'dig'});refreshUI();}
-function doDeep(){const p=G.planets[G.cur],a=p.astr;if(a.inShip){pushMsg('Сначала выйди из корабля');return;}if(a.task||a.moving){pushMsg('Космонавт занят');return;}setTask(p,{type:'deep'});refreshUI();}
-function doScan(){const p=G.planets[G.cur],a=p.astr;
-  if(!p.buildings.some(b=>b.type==='scanner')){pushMsg('Сначала построй и установи сканер');return;}
-  if(a.inShip){pushMsg('Сначала выйди из корабля');return;}
-  if(a.task||a.moving){pushMsg('Космонавт занят');return;}
-  setTask(p,{type:'scan'});refreshUI();}
-function pickBuild(key){placing=key;document.getElementById('buildpanel').classList.add('hidden');pushMsg('Кликни по месту постройки: над землёй — наземные, в грунте — комнату/лестницу');refreshUI();}
-function renderBuildPanel(bp){
-  let h='<b>🛠 Строительство</b>';
-  for(const k in BUILDS){const b=BUILDS[k];
-    const ok=!b.need||G.research.done[b.need];
-    h+='<div class="row"><span>'+b.n+'<br><small>'+b.metal+' М · '+b.time+' c'+(b.need&&!ok?' (изучи: '+RESLIST[b.need].n+')':'')+'</small></span>'+
-      (ok?'<button class="mini" onclick="pickBuild(\''+k+'\')">Строить</button>':'')+'</div>';}
-  bp.innerHTML=h;
-}
-function toggleBuild(){const bp=document.getElementById('buildpanel');bp.classList.toggle('hidden');if(!bp.classList.contains('hidden'))renderBuildPanel(bp);}
-function renderResPanel(rp){
-  let h='<b>🔬 Исследования</b>';
-  for(const k in RESLIST){const r=RESLIST[k];
-    if(G.research.done[k])h+='<div class="row"><span>'+r.n+'</span><span style="color:#4ade80">✔ изучено</span></div>';
-    else if(G.research.cur===k)h+='<div class="row"><span>'+r.n+'</span><span>'+Math.round(G.research.prog/r.t*100)+'%</span></div>';
-    else h+='<div class="row"><span>'+r.n+'<br><small>'+r.t+' с</small></span><button class="mini" onclick="startResearch(\''+k+'\')">Изучать</button></div>';}
-  rp.innerHTML=h;
-}
-function toggleResearch(){const rp=document.getElementById('respanel');rp.classList.toggle('hidden');if(!rp.classList.contains('hidden'))renderResPanel(rp);}
-function startResearch(k){if(G.research.cur){pushMsg('Уже идёт исследование: '+RESLIST[G.research.cur].n);return;}
-  G.research.cur=k;G.research.prog=0;pushMsg('🔬 Начато исследование: '+RESLIST[k].n);document.getElementById('respanel').classList.add('hidden');refreshUI();}
-function toOrbit(){scene='space';placing=null;refreshUI();}
-
-function refreshUI(){
-  document.getElementById('topbar').textContent=
-    'Металл: '+Math.floor(G.res.metal)+'   Детали: '+Math.floor(G.res.parts)+
-    '   Вода: '+Math.floor(G.res.water)+'   ⚡ '+Math.floor(G.res.energy)+'/'+(10+((G.cur>=0&&G.planets[G.cur])?G.planets[G.cur].buildings.filter(b=>b.type==='solar').length*8:0));
-  const menu=document.getElementById('menu'),hint=document.getElementById('hint');
-  let h='';
-  if(scene==='space'){
-    h='<button class="btn" onclick="saveGame()">💾 Сохранить</button><button class="btn" onclick="if(confirm(\'Начать заново?\'))newGame()">🌀 Новая система</button>';
-    hint.textContent='Стрелки/WASD — лететь по системе. Подлети к планете (<140) и кликни по ней.';
-  }else{
-    const p=G.planets[G.cur],a=p.astr;
-    if(a.task)h='<button class="btn" onclick="cancelTask()">⛔ Отменить задание</button>';
-    else if(a.inShip)h='<button class="btn" onclick="exitShip()">🚪 Выйти из корабля</button>';
-    else h='<button class="btn" onclick="doDig()">⛏ Копать грунт</button>'+
-      '<button class="btn" onclick="doDeep()">🕳 Углубиться</button>'+
-      '<button class="btn" onclick="doScan()">📡 Сканировать</button>'+
-      '<button class="btn" onclick="toggleBuild()">🛠 Строить</button>'+
-      '<button class="btn" onclick="enterShip()">🚀 В корабль</button>';
-    h+='<button class="btn" onclick="toggleResearch()">🔬 Исследования</button>';
-    h+='<button class="btn" onclick="toOrbit()">🛰 На орбиту</button><button class="btn" onclick="saveGame()">💾</button>';
-    hint.textContent=a.inShip?'В корабле. Стрелки — осмотреться. Выйди, чтобы действовать.':
-      (a.task?'Задание выполняется… Кислород тратится медленно, не переживай.':'Стрелки — идти/лазать. Копай вход в грунт, углубляйся к жилам.');
-  }
-  menu.innerHTML=h;
-}
-
-/* ================== РЕНДЕР ================== */
-const starsFar=[],starsNear=[];
-{const r=mulberry32(42);for(let i=0;i<420;i++)starsFar.push({x:r()*SPACE_W,y:r()*SPACE_H,s:r()<0.12?2:1});
- for(let i=0;i<160;i++)starsNear.push({x:r()*SPACE_W,y:r()*SPACE_H,s:r()<0.3?2:1});}
-function render(){ctx.clearRect(0,0,W,H);if(scene==='space')renderSpace();else renderSurface();}
-
-function drawShipSprite(x,y){
-  R(x-11,y-36,22,36,'#cbd5e1');R(x-11,y-36,22,5,'#ef4444');R(x-11,y-31,4,26,'#94a3b8');R(x+7,y-31,4,26,'#94a3b8');
-  R(x-7,y-42,14,7,'#f87171');R(x-3,y-44,6,3,'#fca5a5');
-  R(x-6,y-26,12,8,'#0ea5e9');R(x-4,y-24,4,4,'#e0f2fe');
-  R(x-15,y-8,7,8,'#64748b');R(x+8,y-8,7,8,'#64748b');
-  R(x-9,y-4,18,4,'#f97316');
-  ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(x+9,y-40);ctx.lineTo(x+13,y-48);ctx.stroke();
-  circle(x+13,y-49,2,'#ef4444');
-  R(x-2,y-2,4,2,'#334155');
-}
-function drawAstr(x,y,o2,walk){
-  const step=Math.floor(walk*6)%2;
-  R(x-3,y-16,7,9,'#e5e7eb');            // корпус
-  R(x-4,y-14,2,6,'#cbd5e1');R(x+3,y-14,2,6,'#cbd5e1'); // руки
-  R(x-3+(step?1:0),y-7,3,6,'#cbd5e1');  // ноги
-  R(x+1-(step?1:0),y-7,3,6,'#cbd5e1');
-  R(x-2,y-22,6,6,'#f1f5f9');            // шлем
-  R(x-1,y-21,4,4,'#0ea5e9');            // визор
-  R(x-4,y-15,2,7,'#94a3b8');            // ранец
-  if(o2<100){R(x-7,y-26,14,3,'#111827');R(x-7,y-26,14*o2/100,3,'#22d3ee');}
-}
-function renderSpace(){
-  R(0,0,W,H,'#05060f');
-  for(const s of starsFar){const sx=s.x-cam.x*0.5,sy=s.y-cam.y*0.5;
-    if(sx>0&&sx<W&&sy>0&&sy<H)R(sx,sy,s.s,s.s,'#4b5a78');}
-  for(const s of starsNear){const sx=s.x-cam.x,sy=s.y-cam.y;
-    if(sx>0&&sx<W&&sy>0&&sy<H)R(sx,sy,s.s,s.s,'#9fb4d8');}
-  const cx=SPACE_W/2,cy=SPACE_H/2;
-  ctx.save();ctx.translate(-cam.x,-cam.y);
-  circle(cx,cy,60,'rgba(255,205,80,0.10)');circle(cx,cy,46,'rgba(255,205,80,0.16)');circle(cx,cy,36,'#ffdf5e');
-  R(cx-56,cy-1,112,2,'#ffdf5e55');R(cx-1,cy-56,2,112,'#ffdf5e55');
-  for(const p of G.planets){
-    ctx.strokeStyle='rgba(120,160,255,0.10)';ctx.beginPath();ctx.arc(cx,cy,p.orb,0,7);ctx.stroke();
-    ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.clip();
-    ctx.fillStyle='hsl('+p.hue+',55%,42%)';ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);
-    ctx.fillStyle='hsla('+p.hue+',60%,28%,0.8)';
-    ctx.fillRect(p.x-p.r,p.y-p.r*0.45,p.r*2,p.r*0.22);ctx.fillRect(p.x-p.r,p.y+p.r*0.18,p.r*2,p.r*0.2);
-    ctx.fillStyle='hsla('+p.hue+',80%,85%,0.30)';ctx.fillRect(p.x-p.r,p.y-p.r,p.r,p.r*2);
-    ctx.restore();
-    circle(p.x-p.r*0.35,p.y-p.r*0.35,p.r*0.14,'rgba(255,255,255,0.25)');
-    txt('П-'+(p.i+1),p.x,p.y+p.r+14,'#cbd5e1',11,'center');
-    if(Math.hypot(ship.x-p.x,ship.y-p.y)<140)txt('t:'+p.temp+'°C  вода:'+p.water+'%',p.x,p.y-p.r-8,'#e2e8f0',11,'center');
-  }
-  const thrust=Math.abs(ship.vx)+Math.abs(ship.vy)>25;
-  R(ship.x-5,ship.y-6,10,10,'#ff9a2e');R(ship.x-3,ship.y-11,6,6,'#ff5a2e');
-  if(thrust){R(ship.x-2,ship.y+5,4,7+Math.random()*5,'#f97316');R(ship.x-1,ship.y+5,2,10+Math.random()*6,'#fde047');}
-  ctx.restore();
-  txt('Система: сид '+G.seed+'  |  планет: '+G.planets.length,W/2,16,'#94a3b8',12,'center');
-}
-const LAYERS=['#5f4c38','#6b5741','#66513c','#5e4a38','#564333','#4d3d30','#443a2e','#3c332a','#352d26','#2f2822','#29231e','#241f1a','#201b17','#1c1815','#191513','#161311'];
-function drawBuilding(b,p){
-  const t=elapsed;
-  if(b.surf){
-    const x=b.x,y=SGY;
-    if(b.type==='printer'){
-      R(x-11,y-14,22,14,'#475569');R(x-11,y-14,22,3,'#94a3b8');R(x-8,y-11,10,6,'#0f172a');
-      R(x-1,y-6,3,3,(Math.floor(t*3)%2)?'#f59e0b':'#78350f');R(x-6,y-4,12,2,'#334155');
-      R(x+6,y-8,3,3,'#cbd5e1');R(x+6,y-4,3,3,'#cbd5e1');
-      txt('🖨',x,y-18,'#fff',11,'center');
-    }else if(b.type==='o2'){
-      R(x-5,y-18,10,18,'#0e7490');R(x-5,y-18,10,4,'#22d3ee');R(x-2,y-21,4,3,'#67e8f9');
-      for(let i=0;i<3;i++){const ph=(t*2+i*1.3)%3;circle(x-2+i*2,y-22-ph*6,1.5,'rgba(103,232,249,0.5)');}
-      R(x-7,y-2,14,2,'#155e75');
-    }else if(b.type==='scanner'){
-      R(x-2,y-6,4,6,'#64748b');R(x-6,y-1,12,2,'#475569');
-      R(x-4,y-16,8,10,'#94a3b8');R(x-6,y-18,12,3,'#e2e8f0');
-      circle(x,y-19,2,(Math.floor(t*2)%2)?'#ef4444':'#7f1d1d');
-    }else if(b.type==='solar'){
-      R(x-13,y-12,26,9,'#1d4ed8');R(x-13,y-12,26,2,'#60a5fa');
-      ctx.strokeStyle='#93c5fd';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(x-13+i*6.5,y-12);ctx.lineTo(x-13+i*6.5,y-3);ctx.stroke();}
-      R(x-2,y-3,4,3,'#6b7280');
-    }else if(b.type==='watergen'){
-      R(x-6,y-20,12,20,'#0369a1');R(x-6,y-20,12,5,'#38bdf8');R(x-8,y-4,16,4,'#0c4a6e');
-      const ph=(t*1.5)%1;circle(x,y-24-ph*8,1.5,'rgba(125,211,252,0.7)');
-    }else if(b.type==='airlock'){
-      R(x-13,y-14,26,14,'#475569');R(x-9,y-11,18,9,'#38bdf8');R(x-13,y-14,26,2,'#94a3b8');
-      R(x-2,y-9,4,6,'#0c4a6e');
-    }
-  }else{
-    const x=cellCx(b.gx),y=cellY(b.gy);
-    if(b.type==='room'){
-      R(x-CELL/2+2,y+2,CELL-4,CELL-4,'#0c4a6e');R(x-CELL/2+2,y+2,CELL-4,4,'#38bdf8');
-      R(x-8,y+12,16,10,'#164e63');R(x-6,y+14,12,6,'#7dd3fc');
-      R(x+6,y+8,3,3,(Math.floor(t*2)%2)?'#4ade80':'#166534');
-    }else if(b.type==='ladder'){
-      R(x-8,y,2,CELL,'#fbbf24');R(x+6,y,2,CELL,'#fbbf24');
-      for(let i=0;i<4;i++)R(x-8,y+6+i*8,16,2,'#fbbf24');
-    }
-  }
-}
-function renderSurface(){
-  const p=G.planets[G.cur],a=p.astr;
-  // небо
-  const sky1=p.temp<=-10?'#8ea6bd':p.temp<=10?'#9db3c9':p.temp<=30?'#6f9fd8':p.temp<=45?'#c9a06a':'#b25a3a';
-  const sky2=p.temp<=-10?'#5f748c':p.temp<=10?'#6c82a0':p.temp<=30?'#3f6bb0':p.temp<=45?'#8f6a3c':'#7c3a26';
-  ctx.fillStyle=sky1;ctx.fillRect(0,0,W,SGY/2);
-  ctx.fillStyle=sky2;ctx.fillRect(0,SGY/2,W,SGY/2);
-  ctx.save();ctx.translate(-cam.x,-cam.y);
-  // солнце и горы (в мировых координатах)
-  circle(SW*0.2,60,22,'rgba(255,240,180,0.9)');circle(SW*0.2,60,30,'rgba(255,240,180,0.2)');
-  const rnd=mulberry32(G.seed*7+p.i);
-  ctx.fillStyle='rgba(0,0,0,0.25)';
-  for(let i=0;i<10;i++){const mx=rnd()*SW,mw2=120+rnd()*180,mh=40+rnd()*70;
-    ctx.beginPath();ctx.moveTo(mx-mw2/2,SGY);ctx.lineTo(mx,SGY-mh);ctx.lineTo(mx+mw2/2,SGY);ctx.fill();}
-  // лужи на поверхности
-  for(const q of p.pools){ctx.fillStyle='#2b6cb0';ctx.beginPath();ctx.ellipse(q.x,SGY-2,q.w,7,0,0,7);ctx.fill();
-    ctx.fillStyle='rgba(147,197,253,0.35)';ctx.beginPath();ctx.ellipse(q.x-q.w*0.2,SGY-3,q.w*0.4,3,0,0,7);ctx.fill();}
-  // слои грунта
-  for(let gy=0;gy<ROWS;gy++)R(0,cellY(gy),SW,CELL,LAYERS[gy]);
-  const rn2=mulberry32(G.seed*13+p.i*7);
-  ctx.fillStyle='rgba(0,0,0,0.13)';
-  for(let k=0;k<900;k++)ctx.fillRect((rn2()*SW)|0,(SGY+rn2()*(ROWS*CELL))|0,3,2);
-  ctx.strokeStyle='rgba(0,0,0,0.22)';
-  for(let gy=1;gy<ROWS;gy++){ctx.beginPath();ctx.moveTo(0,cellY(gy));ctx.lineTo(SW,cellY(gy));ctx.stroke();}
-  // туннели
-  for(const k in p.dug){const t=k.split(',');const gx=+t[0],gy=+t[1];
-    R(gx*CELL,cellY(gy),CELL,CELL,'#161009');
-    R(gx*CELL,cellY(gy),CELL,2,'rgba(0,0,0,0.4)');R(gx*CELL,cellY(gy),2,CELL,'rgba(0,0,0,0.3)');
-    if(gy>0&&!dug(p,gx,gy-1))R(gx*CELL+4,cellY(gy)+2,CELL-8,3,'#3b2a1c');}
-  // жилы
-  for(const o of p.ores)if(o.seen&&o.amt>0){
-    R(o.gx*CELL+10,cellY(o.gy)+12,16,12,'#a16207');R(o.gx*CELL+14,cellY(o.gy)+10,8,4,'#eab308');
-    R(o.gx*CELL+16,cellY(o.gy)+15,4,4,'#fde047');
-    txt(''+o.amt,o.gx*CELL+18,cellY(o.gy)+34,'#fde047',10,'center');}
-  // постройки
-  for(const b of p.buildings)drawBuilding(b,p);
-  // каркас стройплощадки
-  if(a.task&&a.task.type==='build'&&a.task.phase==='work'){
-    const t=a.task,pr=t.prog/t.dur;
-    if(t.surf){R(t.x-14,SGY-16,28,16,'rgba(250,204,21,0.25)');ctx.strokeStyle='#fde047';ctx.strokeRect(t.x-14,SGY-16,28,16);
-      R(t.x-14,SGY-20,28,3,'#111827');R(t.x-14,SGY-20,28*pr,3,'#4ade80');}
-    else{const cx2=cellCx(t.cell.gx),cy2=cellY(t.cell.gy);
-      R(cx2-CELL/2+2,cy2+2,CELL-4,CELL-4,'rgba(250,204,21,0.2)');ctx.strokeStyle='#fde047';ctx.strokeRect(cx2-CELL/2+2,cy2+2,CELL-4,CELL-4);
-      R(cx2-14,cy2-4,28,3,'#111827');R(cx2-14,cy2-4,28*pr,3,'#4ade80');}
-  }
-  // корабль
-  drawShipSprite(p.shipX,SGY);
-  // космонавт
-  if(!a.inShip){
-    const ax=a.x,ay=a.cell?cellY(a.cell.gy)+CELL-4:SGY-2;
-    drawAstr(ax,ay,a.o2,a.walkT);
-    if(a.task&&a.task.phase==='work'){
-      R(ax-14,ay-34,28,4,'#111827');R(ax-14,ay-34,28*(a.task.prog/a.task.dur),4,'#4ade80');}
-  }
-  ctx.restore();
-  // HUD (экранные координаты)
-  R(12,14,130,8,'#111827');R(12,14,130*a.o2/100,8,'#22d3ee');
-  txt('O₂ '+Math.round(a.o2)+'%',18,12,a.o2<30?'#f87171':'#67e8f9',10);
-  if(G.research.cur){const r2=RESLIST[G.research.cur];
-    R(W/2-120,30,240,10,'#111827');R(W/2-120,30,240*G.research.prog/r2.t,10,'#a78bfa');
-    txt('🔬 '+r2.n+' — '+Math.round(G.research.prog/r2.t*100)+'%',W/2,26,'#ddd6fe',12,'center');}
-  txt('Планета '+(p.i+1)+' | t:'+p.temp+'°C | вода:'+p.water+'% | глубина '+ROWS+' рядов | ширина '+SW+'px',W/2,16,'#fff',13,'center');
-  if(placing)txt('▼ '+BUILDS[placing].n+': кликни по месту (над землёй или в туннеле)',W/2,48,'#fde047',12,'center');
-  if(!a.inShip&&a.cell==null&&Math.floor(a.x/CELL)===Math.floor(p.shipX/CELL))txt('↑ рядом с кораблём — жми «В корабль»',W/2,66,'#94a3b8',11,'center');
-}
-
-/* ================== ВВОД И СТАРТ ================== */
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();});
-window.addEventListener('keyup',e=>{keys[e.key]=false;});
-if(!loadGame())newGame();else pushMsg('Игра загружена из сохранения');
-refreshUI();
-setInterval(()=>{try{localStorage.setItem('colonist_v3',JSON.stringify(G));}catch(e){}},10000);
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+if(!loadG())newGame();
+refresh();
 requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+
