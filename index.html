@@ -6,7 +6,7 @@
 <style>
 html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;color:#dbe7ff}
 #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
-#c{width:min(100vw,177.7vh);height:min(56.25vw,100vh);border-radius:6px;background:#05070d}
+#c{width:min(100vw,177.7vh);height:min(56.25vw,100vh);border-radius:6px;background:#05070d;cursor:pointer}
 #ui{position:absolute;inset:0;pointer-events:none}
 #top{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;gap:18px;padding:0 14px;background:linear-gradient(#0c1222,#0a0f1c);border-bottom:1px solid #1e2a4a;font-size:13px}
 #top b{color:#7ef0b2}
@@ -26,12 +26,12 @@ html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'S
 #panel .g{display:flex;align-items:center;gap:6px;margin:2px 0}
 #panel .bar{flex:1;height:7px;border-radius:4px;background:#101a30;overflow:hidden}
 #panel .bar i{display:block;height:100%;border-radius:4px}
-#panel .x{margin:3px 0}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
 #panel input[type=range]{width:100%}
 #panel select{background:#0d1730;color:#cfe0ff;border:1px solid #2f4a86;border-radius:5px;padding:3px;font-size:12px;max-width:150px}
-#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
 #panel .stat{color:#8fa4c8}
-#msg{position:absolute;left:232px;top:42px;font-size:12px;color:#9ff0b6;text-shadow:0 1px 2px #000;white-space:pre-line;max-width:300px}
+#msg{position:absolute;left:232px;top:42px;font-size:12px;color:#9ff0b6;text-shadow:0 1px 2px #000;white-space:pre-line;max-width:300px;transition:opacity .4s}
+#err{position:absolute;top:40px;left:35%;max-width:40%;display:none;background:#3b0d0d;border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:8px;font-size:12px;pointer-events:auto;white-space:pre-wrap;z-index:99}
 #modal{position:absolute;inset:0;background:rgba(3,6,14,.82);display:none;align-items:center;justify-content:center;pointer-events:auto}
 #mbox{width:640px;max-height:78%;overflow-y:auto;background:#0b1226;border:1px solid #3b5ba0;border-radius:12px;padding:16px;font-size:13px}
 #mbox h2{margin-top:0;color:#fff}
@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'S
 <div id="ui">
  <div id="top"><b>🧬 Биолаборатория</b><span id="money"></span><span id="sci"></span><span id="day"></span><span id="count"></span>
    <span style="flex:1"></span><button class="btn" onclick="saveG()">💾 Сохранить</button><button class="btn" onclick="if(confirm('Начать заново?'))newGame()">🌀 Новая игра</button></div>
- <div id="spec"></div><div id="msg"></div><div id="panel"></div>
+ <div id="spec"></div><div id="msg"></div><div id="panel"></div><div id="err"></div>
  <div id="menu">
    <button class="btn" onclick="viewLab()">🏛 Лаборатория</button>
    <button class="btn" onclick="viewMicro()">🔬 Микроскоп</button>
@@ -55,11 +55,12 @@ html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:'S
    <button class="btn" onclick="showResearch()">📚 Исследования</button>
    <button class="btn" onclick="publish()">📄 Издать статью</button>
  </div>
- <div id="hint">Выбери образец слева. Настрой среду ползунками, ставь эксперименты. Задача — скрещивать виды и получать устойчивые штаммы.</div>
+ <div id="hint">Выбери образец слева, кликни по его чашке на столе. Настрой среду ползунками справа — организм живо отреагирует.</div>
  <div id="modal"><div id="mbox"></div></div>
 </div></div>
 <script>
 'use strict';
+window.onerror=function(m){var d=document.getElementById('err');d.style.display='block';d.textContent='⚠ Ошибка отрисовки: '+m;return false;};
 /* ================= ЯДРО ================= */
 const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
 const W=cvs.width,H=cvs.height;
@@ -67,7 +68,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const gauss=(d,w)=>Math.exp(-(d*d)/(2*w*w));
 const rnd=Math.random, RI=n=>Math.floor(rnd()*n);
 function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
-function txt(s,x,y,c,size,align,font){ctx.fillStyle=c||'#fff';ctx.font=(font||((size||12)+'px Segoe UI'));ctx.textAlign=align||'left';ctx.fillText(s,x,y);}
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function txt(s,x,y,c,size,align){ctx.fillStyle=c||'#fff';ctx.font=((size||12)+'px Segoe UI');ctx.textAlign=align||'left';ctx.fillText(s,Math.round(x),Math.round(y));}
 function saveG(){try{localStorage.setItem('biolab_v1',JSON.stringify(G));toast('💾 Сохранено');}catch(e){}}
 function loadG(){try{const s=localStorage.getItem('biolab_v1');if(!s)return false;const d=JSON.parse(s);if(!d||!d.spec)return false;G=d;return true;}catch(e){return false;}}
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+' млн':n>=1e3?(n/1e3).toFixed(1)+' тыс':Math.floor(n);}
@@ -82,8 +84,8 @@ const GRP={
  lichen:{n:'Лишайники',rate:.06,cap:800,med:['bark','soil'],col:'#dfe8f0'},
  fern:{n:'Папоротники',rate:.09,cap:1500,med:['soil'],col:'#38c060'}
 };
+const AQUATIC=['protozoa','algae'];
 const MED={agar:'агар',broth:'бульон',water:'водная среда',soil:'почва',bark:'субстрат коры'};
-/* гены: [жара,холод,кислотность,свет,рост,антибиотикоуст,фотосинтез,стабильность] */
 const SPEC=[
  ['Кишечная палочка','bacteria',[55,55,50,60,80,20,10,60],90],
  ['Сенная палочка','bacteria',[60,60,55,55,70,35,10,50],80],
@@ -123,10 +125,9 @@ const gname=k=>(GENKEYS.find(x=>x[0]===k)||['','',''])[1];
 
 /* ================ ИГРА ================ */
 let G=null,scene='lab',sel=0,t=0;
-const mouse={x:0,y:0};
-function mkGenes(base,j){const g={};['heat','cold','acid','light','grow','resist','photo','mut'].forEach((k,i)=>g[k]=clamp(base[i]+RI(j*2+1)-j,5,95));return g;}
+function mkGenes(base,j){const g={};GENKEYS.forEach((e,i)=>g[e[0]]=clamp(base[i]+RI(j*2+1)-j,5,95));return g;}
 function newGame(){
- G={money:500,sci:0,day:1,dt:0,spec:[],sel:0,nextId:1,research:{},missions:[],events:0,achievements:{},catalog:[]};
+ G={money:500,sci:0,day:1,dt:0,spec:[],sel:0,nextId:1,research:{},missions:[],catalog:[]};
  SPEC.forEach(s=>{const[grp,base,price]=s;const n=2+RI(2);
    for(let i=0;i<n;i++)G.catalog.push({n:s[0]+' · штамм '+'ABCD'[i],grp:grp,genes:mkGenes(base,9),price:price+RI(40)});
  });
@@ -135,28 +136,28 @@ function newGame(){
  addSpec('Кишечная палочка','bacteria',mkGenes([55,55,50,60,80,20,10,60],6),1e4);
  addSpec('Дрожжи пивные','fungi',mkGenes([55,50,50,40,70,25,10,60],6),2e3);
  rollMissions();
- toast('Лаборатория открыта! У тебя 3 стартовых культуры.');
+ toast('Лаборатория открыта! 3 стартовые культуры — кликни по чашке на столе.');
  refresh();
 }
 function addSpec(name,grp,genes,pop){
  const sp={id:G.nextId++,n:name,grp:grp,genes:genes,pop:pop,gen:1,hybrid:false,
   cond:{temp:25,ph:7,light:50,medium:GRP[grp].med[0],ab:false},
-  infected:false,frozen:false,hue:RI(360),born:G.day,value:0};
+  infected:false,frozen:false,hue:RI(360),born:G.day};
  G.spec.push(sp);return sp;
 }
-function toast(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;setTimeout(()=>{m.style.opacity=.25;},4000);}
+function toast(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity=.25;},4500);}
 function sp(id){return G.spec.find(s=>s.id===id);}
 function populationValue(s){
- let v=60;GENKEYS.forEach(([k])=>v+=Math.max(0,s.genes[k]-50)*3);
+ let v=60;GENKEYS.forEach(e=>v+=Math.max(0,s.genes[e[0]]-50)*3);
  v+=s.gen*25+(s.hybrid?80:0);return Math.floor(v);
 }
-/* ================ РОСТ И ТИК ================ */
+/* ================ РОСТ ================ */
 function fitness(s){
  if(s.frozen)return 0;
  const g=s.genes,c=s.cond;
- const tempOpt=15+g.heat*0.35, tW=8+g.heat*0.05+g.cold*0.07;
- const phOpt=7-(g.acid-50)/16, pW=1.4+g.acid*0.012;
- const lightOpt=8+g.photo*0.8, lW=22+g.light*0.35;
+ const tempOpt=15+g.heat*0.35,tW=8+g.heat*0.05+g.cold*0.07;
+ const phOpt=7-(g.acid-50)/16,pW=1.4+g.acid*0.012;
+ const lightOpt=8+g.photo*0.8,lW=22+g.light*0.35;
  let f=gauss(c.temp-tempOpt,tW)*gauss(c.ph-phOpt,pW)*gauss(c.light-lightOpt,lW);
  f*=GRP[s.grp].med.includes(c.medium)?1:0.35;
  if(c.ab&&g.resist<60)f*=0.12;
@@ -164,8 +165,8 @@ function fitness(s){
  return f;
 }
 function tick(dt){
- G.dt+=dt;
- while(G.dt>=24){G.dt-=24;newDay();}
+ if(!G)return;
+ G.dt+=dt;while(G.dt>=24){G.dt-=24;G.day++;}
  for(const s of G.spec){
   if(s.frozen)continue;
   const f=fitness(s),gr=GRP[s.grp];
@@ -178,12 +179,11 @@ function tick(dt){
   if(rnd()<0.10*dt/24){const k=GENKEYS[RI(8)][0];s.genes[k]=clamp(s.genes[k]+(rnd()<.5?-1:1),5,95);}
  }
  const nd=G.spec.filter(s=>!s.dead);
- if(nd.length!==G.spec.length){toast('☠ Штамм погиб: слишком тяжёлые условия. Удаляем из коллекции.');G.spec=nd;if(sel>=G.spec.length)sel=0;}
+ if(nd.length!==G.spec.length){toast('☠ Штамм погиб: слишком тяжёлые условия.');G.spec=nd;if(sel>=G.spec.length)sel=0;refresh();}
  checkMissions();
 }
-function newDay(){G.day++;}
 function checkMissions(){
- G.missions.forEach(m=>{if(!m.done&&m.c()){m.done=true;G.money+=m.r;toast('📋 Заказ выполнен: +'+m.r+' ₽');rollOneMission();}});
+ G.missions.forEach(m=>{if(!m.done&&m.c()){m.done=true;G.money+=m.r;toast('📋 Заказ выполнен: +'+m.r+' ₽');rollOneMission();refresh();}});
 }
 const MISSIONS=[
  ['Штамм с термостойкостью ≥ 80',()=>G.spec.some(s=>s.genes.heat>=80),300],
@@ -197,8 +197,10 @@ const MISSIONS=[
  ['Фотосинтез ≥ 90',()=>G.spec.some(s=>s.genes.photo>=90),380],
  ['Популяция ≥ 10 000 000',()=>G.spec.some(s=>s.pop>=1e7),450]
 ];
-function rollOneMission(){const left=MISSIONS.filter(m=>!G.missions.some(x=>x[0]===m[0]));
- if(left.length)G.missions=G.missions.filter(m=>!m.done).concat([{t:left[RI(left.length)][0],r:left[RI(left.length)][2],c:MISSIONS.find(m=>m[0]===left[RI(left.length)][0])[1],done:false}]);}
+function rollOneMission(){const left=MISSIONS.filter(m=>!G.missions.some(x=>x.t===m[0]));
+ if(!left.length)return;
+ const m=left[RI(left.length)];
+ G.missions=G.missions.filter(x=>!x.done).concat([{t:m[0],r:m[2],c:m[1],done:false}]);}
 function rollMissions(){G.missions=[];for(let i=0;i<3;i++)rollOneMission();}
 
 /* ================ ЭКСПЕРИМЕНТЫ ================ */
@@ -218,25 +220,25 @@ function mutagen(kind){
  else{s.genes[k]=clamp(Math.round(s.genes[k]+(rnd()<.5?-1:1)*d),5,95);toast('☢ Мутаген «'+{uv:'УФ',chem:'EMS',rad:'радиация'}[kind]+'»: ген «'+gname(k)+'» изменён');}
  refresh();}
 function stress(kind){
- const s=G.spec[sel];if(s.pop<10){toast('Слишком малая популяция для стресс-теста');return;}
+ const s=G.spec[sel];if(s.pop<10){toast('Слишком малая популяция');return;}
  const map={heat:['heat','термостойкость'],cold:['cold','холодостойкость'],acid:['acid','кислотоустойчивость'],
   salt:['acid','солеустойчивость'],ab:['resist','антибиотикоустойчивость'],light:['light','светоустойчивость']};
- const[key,nm]=map[kind];
- const mortal=clamp(0.5-s.genes[key]/180,0.05,0.6);
- s.pop*=(1-mortal);s.genes[key]=clamp(s.genes[key]+RI(7)+2,5,95);G.sci+=5;
- toast('🧪 Стресс-тест («'+nm+'»): потери '+Math.round(mortal*100)+'%, выжившие устойчивее (+5 науки)');refresh();}
+ const e=map[kind];
+ const mortal=clamp(0.5-s.genes[e[0]]/180,0.05,0.6);
+ s.pop*=(1-mortal);s.genes[e[0]]=clamp(s.genes[e[0]]+RI(7)+2,5,95);G.sci+=5;
+ toast('🧪 Стресс-тест («'+e[1]+'»): потери '+Math.round(mortal*100)+'%, выжившие устойчивее');refresh();}
 function selection(){
  if(!G.research.select){toast('Сначала изучи «Искусственный отбор»');return;}
  const s=G.spec[sel];if(s.pop<100){toast('Нужна популяция ≥ 100');return;}
- let bk=null,bv=-1;GENKEYS.forEach(([k])=>{if(s.genes[k]>bv){bv=s.genes[k];bk=k;}});
+ let bk=null,bv=-1;GENKEYS.forEach(e=>{if(s.genes[e[0]]>bv){bv=s.genes[e[0]];bk=e[0];}});
  s.pop*=0.75;s.genes[bk]=clamp(s.genes[bk]+6,5,95);
- toast('🌱 Отбор: ген «'+gname(bk)+'» усилен (колония прорежена)');refresh();}
+ toast('🌱 Отбор: ген «'+gname(bk)+'» усилен');refresh();}
 function cryo(){const s=G.spec[sel];if(!G.research.cryo){toast('Сначала изучи «Криокапсула»');return;}
- s.frozen=!s.frozen;toast(s.frozen?'❄ Образец законсервирован (рост остановлен)':'🔆 Образец разморожен');refresh();}
+ s.frozen=!s.frozen;toast(s.frozen?'❄ Образец законсервирован':'🔆 Образец разморожен');refresh();}
 function autoclave(){const s=G.spec[sel];if(!G.research.autoclave){toast('Сначала изучи «Автоклав»');return;}
  if(!s.infected){toast('Образец чист');return;}s.infected=false;toast('🔥 Автоклав: заражение уничтожено');refresh();}
-function centrifuge(){const s=G.spec[sel];if(G.money<100){toast('Нужно 100 ₽');return;}
- G.money-=100;G.sci+=6;s.pop*=0.9;toast('⚙ Центрифуга: выделена ДНК (+6 науки, популяция -10%)');refresh();}
+function centrifuge(){if(G.money<100){toast('Нужно 100 ₽');return;}
+ G.money-=100;G.sci+=6;const s=G.spec[sel];s.pop*=0.9;toast('⚙ Центрифуга: выделена ДНК (+6 науки)');refresh();}
 function crispr(){
  if(!G.research.crispr){toast('Сначала изучи «CRISPR»');return;}
  const gi=+document.getElementById('cris_gene').value,delta=+document.getElementById('cris_val').value;
@@ -248,23 +250,23 @@ function cross(){
  const A=sp(+document.getElementById('ha').value),B=sp(+document.getElementById('hb').value);
  if(!A||!B||A===B){toast('Выбери два разных образца');return;}
  if(!G.research.intergroup&&A.grp!==B.grp){toast('Межгрупповые гибриды запрещены — нужно исследование');return;}
- const cost=150;if(G.money<cost){toast('Нужно 150 ₽');return;}
- G.money-=cost;G.sci+=4;
+ if(G.money<150){toast('Нужно 150 ₽');return;}
+ G.money-=150;G.sci+=4;
  const sameGrp=A.grp===B.grp;
- const p=sameGrp?0.9:(G.research.intergroup?0.45:0);
+ const p=sameGrp?0.9:0.45;
  if(rnd()>p){toast('💔 Скрещивание не удалось ('+Math.round(p*100)+'% шанс)');closeModal();return;}
- const g={};GENKEYS.forEach(([k])=>{g[k]=clamp(Math.round((A.genes[k]+B.genes[k])/2+(rnd()*24-12)),5,95);});
+ const g={};GENKEYS.forEach(e=>{g[e[0]]=clamp(Math.round((A.genes[e[0]]+B.genes[e[0]])/2+(rnd()*24-12)),5,95);});
  const n1=A.n.split(' ')[0].slice(0,9),n2=(B.n.split(' ')[1]||B.n.split(' ')[0]).slice(-7);
- const child=addSpec(n1+'-'+n2,A.grp,sameGrp?g:g,120);
- child.gen=Math.max(A.gen,B.gen)+1;child.hybrid=!sameGrp;child.grp=rnd()<0.75?A.grp:(rnd()<.5?A.grp:B.grp);
+ const child=addSpec(n1+'-'+n2,A.grp,g,120);
+ child.gen=Math.max(A.gen,B.gen)+1;child.hybrid=!sameGrp;
  child.hue=Math.round(((A.hue+B.hue)/2+RI(40)-20)%360);
  toast('🎉 Гибрид «'+child.n+'» получен! Поколение '+child.gen);closeModal();refresh();select(G.spec.length-1);}
 function sell(){const s=G.spec[sel];const v=populationValue(s);G.money+=v;
  toast('💰 Штамм продан за '+v+' ₽');G.spec.splice(sel,1);if(sel>=G.spec.length)sel=0;refresh();}
 function buy(i){const c=G.catalog[i];if(G.money<c.price){toast('Не хватает денег');return;}
- G.money-=c.price;addSpec(c.n.split(' · ')[0]+' «'+c.n.split(' · ')[1]+'»',c.grp,{...c.genes},500);
+ G.money-=c.price;addSpec(c.n.split(' · ')[0]+' «'+c.n.split(' · ')[1]+'»',c.grp,Object.assign({},c.genes),500);
  toast('✅ Образец куплен и посеян');closeModal();refresh();}
-function buyEquip(i){const e=RESEARCH[i];if(G.research[e.k]){return;}
+function buyEquip(i){const e=RESEARCH[i];if(G.research[e.k])return;
  if(G.sci<e.c){toast('Нужно '+e.c+' науки');return;}
  G.sci-=e.c;G.research[e.k]=true;toast('📚 Изучено: '+e.n);closeModal();refresh();}
 function publish(){if(G.sci<10){toast('Нужно минимум 10 науки');return;}
@@ -289,35 +291,37 @@ function showCatalog(){let h='<h2>🛒 Каталог образцов ('+G.cata
   '<span class="stat">жара '+c.genes.heat+' · холод '+c.genes.cold+' · кислота '+c.genes.acid+' · рост '+c.genes.grow+' · фотосинтез '+c.genes.photo+'</span><br>'+
   '<button class="btn" onclick="buy('+i+')">Купить за '+c.price+' ₽</button></div>';});
  openModal(h);}
-function showHybrid(){const opts=G.spec.map((s,i)=>'<option value="'+s.id+'">'+s.n+' ('+GRP[s.grp].n+', пок. '+s.gen+')</option>').join('');
- openModal('<h2>🧪 Гибридизация</h2><p>Скрещивание усредняет гены родителей и добавляет случайные мутации. Родство повышает шанс успеха: одна группа — 90%, разные — 45% (нужно исследование).</p>'+
+function showHybrid(){const opts=G.spec.map(s=>'<option value="'+s.id+'">'+s.n+' ('+GRP[s.grp].n+', пок. '+s.gen+')</option>').join('');
+ openModal('<h2>🧪 Гибридизация</h2><p>Потомок усредняет гены родителей и получает мутации. Шанс: одна группа — 90%, разные группы — 45% (после исследования).</p>'+
  '<div class="card">Родитель A:<br><select id="ha">'+opts+'</select><br><br>Родитель B:<br><select id="hb">'+opts+'</select><br><br>'+
  '<button class="btn gold" onclick="cross()">🧬 Скрестить (150 ₽)</button></div>');}
 function showMissions(){let h='<h2>📋 Заказы грантодателей</h2>';
  G.missions.forEach(m=>{h+='<div class="card">'+(m.done?'✅ ':'▫️ ')+m.t+' <b style="float:right;color:#7ef0b2">'+m.r+' ₽</b></div>';});
  openModal(h);}
-function showResearch(){let h='<h2>📚 Научные исследования (наука: '+Math.floor(G.sci)+')</h2>';
+function showResearch(){let h='<h2>📚 Исследования (наука: '+Math.floor(G.sci)+')</h2>';
  RESEARCH.forEach((r,i)=>{const d=G.research[r.k];
   h+='<div class="card"><b>'+r.n+'</b> <span class="stat">— '+r.d+'</span> '+(d?'<b style="color:#7ef0b2">✔</b>':'<button class="btn" onclick="buyEquip('+i+')">'+r.c+' науки</button>')+'</div>';});
  openModal(h);}
-function select(i){sel=i;viewMicro();refresh();}
+function select(i){sel=i;refresh();}
 function viewLab(){scene='lab';refresh();}
 function viewMicro(){if(!G.spec.length)return;scene='micro';refresh();}
 
 function refresh(){
+ if(!G)return;
  document.getElementById('money').innerHTML='<b>'+G.money+' ₽</b>';
  document.getElementById('sci').innerHTML='🔬 наука: <b>'+Math.floor(G.sci)+'</b>';
  document.getElementById('day').innerHTML='📅 день '+G.day;
  document.getElementById('count').innerHTML='📦 штаммов: '+G.spec.length;
  const el=document.getElementById('spec');
  el.innerHTML=G.spec.map((s,i)=>'<div class="s'+(i===sel?' sel':'')+'" onclick="select('+i+')">'+
-  '<b>'+s.n+'</b>'+(s.frozen?' ❄':'')+(s.infected?' 🦠':'')+'<br><span class="tag">'+GRP[s.grp].n+' · пок. '+s.gen+'</span><span style="color:'+GRP[s.grp].col+'">'+fmt(s.pop)+'</span></div>').join('')||'<i>Пусто. Купи в каталоге.</i>';
+  '<b>'+s.n+'</b>'+(s.frozen?' ❄':'')+(s.infected?' 🦠':'')+'<br><span class="tag">'+GRP[s.grp].n+' · пок. '+s.gen+'</span><span style="color:'+GRP[s.grp].col+'">'+fmt(s.pop)+'</span></div>').join('')||'<i>Пусто. Загляни в каталог.</i>';
  const s=G.spec[sel],pn=document.getElementById('panel');
- if(!s||scene!=='micro'){pn.innerHTML='<i>Выбери образец</i>';return;}
+ if(!s){pn.innerHTML='<i>Выбери образец</i>';return;}
+ if(scene==='lab'){pn.innerHTML='<i>Кликни по чашке Петри на столе, чтобы взять образец под микроскоп. Здесь видны те же ползунки — но для управления перейди в «Микроскоп».</i>';return;}
  const exact=G.research.pcr,rd=v=>exact?Math.round(v):Math.round(v/10)*10;
  const f=fitness(s);
- let bars=GENKEYS.map(([k,n,c])=>'<div class="g"><span style="width:150px;display:inline-block">'+n+'</span><span class="bar"><i style="width:'+s.genes[k]+'%;background:'+c+'"></i></span><b>'+rd(s.genes[k])+'</b></div>').join('');
- pn.innerHTML='<h3>'+s.n+'</h3><div class="stat">'+GRP[s.grp].n+' · поколение '+s.gen+' · '+(s.hybrid?'гибрид':'')+'<br>'+
+ let bars=GENKEYS.map(e=>'<div class="g"><span style="width:150px;display:inline-block">'+e[1]+'</span><span class="bar"><i style="width:'+s.genes[e[0]]+'%;background:'+e[2]+'"></i></span><b>'+rd(s.genes[e[0]])+'</b></div>').join('');
+ pn.innerHTML='<h3>'+s.n+'</h3><div class="stat">'+GRP[s.grp].n+' · поколение '+s.gen+(s.hybrid?' · гибрид':'')+'<br>'+
   'Популяция: <b>'+fmt(s.pop)+'</b> из '+fmt(GRP[s.grp].cap)+'<br>Пригодность среды: <b style="color:'+(f>0.6?'#7ef0b2':f>0.3?'#fde047':'#f87171')+'">'+Math.round(f*100)+'%</b>'+
   (s.infected?'<br><span style="color:#f87171">🦠 Заражение! Нужен автоклав</span>':'')+(s.frozen?'<br>❄ законсервирован':'')+'</div>'+
   '<h3>Условия среды</h3>'+
@@ -349,136 +353,191 @@ function refresh(){
   '<input type="range" min="-20" max="20" value="10" id="cris_val"><button class="btn" onclick="crispr()">Применить (120+ ₽)</button>':'');
 }
 
-/* ================ РЕНДЕР: ЛАБОРАТОРИЯ ================ */
-function drawDish(x,y,r,sp2,selected){
- ctx.save();
- ctx.fillStyle='rgba(0,0,0,0.5)';ctx.beginPath();ctx.ellipse(x,y+r*0.35,r*1.02,r*0.5,0,0,7);ctx.fill();
- const gr=ctx.createLinearGradient(x,y-r,y+r);
- gr.addColorStop(0,'#dfe9f5');gr.addColorStop(0.5,'#b9c8dd');gr.addColorStop(1,'#8fa3bd');
- ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
- const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#7fc4e8',soil:'#6b4f35',bark:'#8a6a45'}[sp2?sp2.cond.medium:'agar'];
- ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(x,y,r*0.82,r*0.42,0,0,7);ctx.fill();
- const g2=ctx.createRadialGradient(x-r*0.3,y-r*0.25,r*0.1,x,y,r);
- g2.addColorStop(0,'rgba(255,255,255,0.55)');g2.addColorStop(1,'rgba(255,255,255,0)');
- ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
- if(sp2){
-  const col=GRP[sp2.grp].col,n=Math.min(14,3+Math.log10(sp2.pop+1)*3);
-  for(let i=0;i<n;i++){const a=i*2.4+t*0.3,rr=r*0.55*Math.sqrt((i+1)/n);
-   drawCell(x+Math.cos(a)*rr,y+Math.sin(a)*rr*0.5,4+sp2.genes.grow*0.05,col,sp2.grp);}
-  ctx.strokeStyle=selected?'#5b8ff0':'rgba(120,160,255,0.35)';ctx.lineWidth=selected?3:1.5;
-  ctx.beginPath();ctx.ellipse(x,y,r*1.06,r*0.6,0,0,7);ctx.stroke();
-  txt(sp2.n.slice(0,18),x,y+r+14,'#cfe0ff',11,'center');
- }
- ctx.restore();
-}
-function renderLab(){
- const g1=ctx.createLinearGradient(0,0,0,H);
- g1.addColorStop(0,'#0e1a33');g1.addColorStop(1,'#05070f');
- ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
- for(let i=0;i<5;i++){ctx.fillStyle='rgba(60,90,160,0.05)';ctx.fillRect(80+i*220,30,90,170);}
- txt('ОКНО',100,60,'rgba(140,180,255,0.25)',14);
- // пол
- ctx.fillStyle='#1a2238';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H-140);ctx.lineTo(W,H-190);ctx.lineTo(W,H);ctx.fill();
- ctx.strokeStyle='rgba(90,120,200,0.12)';
- for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*W/10,H);ctx.lineTo(i*W/10+80,H-160);ctx.stroke();}
- // стол
- ctx.fillStyle='#26314f';ctx.fillRect(60,300,W-120,26);
- ctx.fillStyle='#151d33';ctx.fillRect(60,326,40,H-360);ctx.fillRect(W-100,326,40,H-360);
- const g2=ctx.createLinearGradient(0,300,0,326);g2.addColorStop(0,'#33436e');g2.addColorStop(1,'#1c2745');
- ctx.fillStyle=g2;ctx.fillRect(60,300,W-120,26);
- txt('СТОЛ ДЛЯ КУЛЬТУР',W/2,318,'rgba(160,190,255,0.4)',11,'center');
- // полка
- ctx.fillStyle='#1e2a4a';ctx.fillRect(90,150,W-180,10);
- const list=G.spec.slice(0,12);
- list.forEach((s,i)=>{const r=3+Math.min(12,Math.log10(s.pop+1)*3);
-  drawDish(150+(i%6)*160,110+Math.floor(i/6)*120,r*0.9,s,i===sel);});
- if(!list.length)txt('Посети каталог — купи первые образцы',W/2,140,'#8fa4c8',14,'center');
- txt('🏛 Лаборатория — кликни по чашке Петри, чтобы взять образец под микроскоп',W/2,H-24,'rgba(160,190,255,0.5)',12,'center');
-}
-/* ================ РЕНДЕР: МИКРОСКОП ================= */
-function drawCell(x,y,s,col,grp){
+/* ================ РЕНДЕР ================= */
+const DISHES=[]; // пересчитывается каждый кадр: {x,y,r,i}
+function drawCell(x,y,s,col,grp,phase){
+ const px=x+Math.sin(phase)*4,py=y+Math.cos(phase*0.8)*3;
  if(grp==='bacteria'){
-  ctx.save();ctx.translate(x,y);ctx.rotate(x*0.05);
+  ctx.save();ctx.translate(px,py);ctx.rotate(phase*0.2);
   const g=ctx.createRadialGradient(-s*0.3,-s*0.3,s*0.2,0,0,s*1.4);
   g.addColorStop(0,'#ffffff');g.addColorStop(0.3,col);g.addColorStop(1,'rgba(0,0,0,0.55)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-s*1.5,-s*0.55,s*3,s*1.1,s*0.55);ctx.fill();ctx.restore();
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,s*1.5,s*0.6,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.ellipse(-s*0.5,-s*0.15,s*0.3,s*0.15,0,0,7);ctx.fill();
+  ctx.restore();
  }else if(grp==='protozoa'){
-  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(x+2,y+3,s*1.2,s*0.9,0,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(x-s*0.3,y-s*0.3,s*0.2,x,y,s*1.4);
+  ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(px+2,py+3,s*1.2,s*0.9,0,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(px-s*0.3,py-s*0.3,s*0.2,px,py,s*1.4);
   g.addColorStop(0,'#fff5f5');g.addColorStop(0.35,col);g.addColorStop(1,'rgba(90,20,40,0.5)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,s*1.3,s*1.0,Math.sin(x)*0.3,0,7);ctx.fill();
-  ctx.fillStyle='rgba(140,40,70,0.85)';ctx.beginPath();ctx.arc(x+s*0.35,y-s*0.15,s*0.3,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(x-s*0.4,y-s*0.3,s*0.2,0,7);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(px,py,s*1.3,s*1.0,Math.sin(phase)*0.3,0,7);ctx.fill();
+  ctx.fillStyle='rgba(140,40,70,0.85)';ctx.beginPath();ctx.arc(px+s*0.35,py-s*0.15,s*0.3,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(px-s*0.4,py-s*0.3,s*0.2,0,7);ctx.fill();
  }else if(grp==='algae'){
-  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.arc(x+2,y+3,s,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(x-s*0.3,y-s*0.4,s*0.1,x,y,s*1.3);
+  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.arc(px+2,py+3,s,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(px-s*0.3,py-s*0.4,s*0.1,px,py,s*1.3);
   g.addColorStop(0,'#eafff0');g.addColorStop(0.4,col);g.addColorStop(1,'rgba(10,60,30,0.6)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill();
-  ctx.fillStyle='rgba(30,140,70,0.8)';ctx.beginPath();ctx.arc(x+s*0.3,y+s*0.1,s*0.4,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(x-s*0.35,y-s*0.35,s*0.22,0,7);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,s,0,7);ctx.fill();
+  ctx.fillStyle='rgba(30,140,70,0.8)';ctx.beginPath();ctx.arc(px+s*0.3,py+s*0.1,s*0.4,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(px-s*0.35,py-s*0.35,s*0.22,0,7);ctx.fill();
  }else if(grp==='fungi'){
   ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineCap='round';
-  for(let i=0;i<4;i++){const a=i*1.6+Math.sin(x)*0.5;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*s*2.4,y+Math.sin(a)*s*2);ctx.stroke();}
-  ctx.fillStyle=col;for(let i=0;i<3;i++){const a=i*2+Math.sin(x)*0.5;
-   ctx.beginPath();ctx.arc(x+Math.cos(a)*s*2.4,y+Math.sin(a)*s*2,s*0.45,0,7);ctx.fill();}
- }else{
+  for(let i=0;i<4;i++){const a=i*1.6+Math.sin(phase)*0.5;
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*s*2.4,py+Math.sin(a)*s*2);ctx.stroke();}
+  ctx.fillStyle=col;
+  for(let i=0;i<3;i++){const a=i*2+Math.sin(phase)*0.5;
+   ctx.beginPath();ctx.arc(px+Math.cos(a)*s*2.4,py+Math.sin(a)*s*2,s*0.45,0,7);ctx.fill();}
+ }else{ // мхи/лишайники/папоротники — росток
   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(x,y+s);ctx.quadraticCurveTo(x-s,y-s,x,y-s*2);ctx.stroke();
-  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-s*2.1,s*0.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(px,py+s);ctx.quadraticCurveTo(px-s,py-s,px,py-s*2);ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py-s*2.1,s*0.5,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.beginPath();ctx.arc(px-1,py-s*2.2,s*0.2,0,7);ctx.fill();
  }
 }
+function drawDish(x,y,r,s,selected){
+ // тень
+ ctx.fillStyle='rgba(0,0,0,0.55)';ctx.beginPath();ctx.ellipse(x+5,y+7,r*1.02,r*0.55,0,0,7);ctx.fill();
+ // стекло
+ const gr=ctx.createLinearGradient(x,y-r,y+r);
+ gr.addColorStop(0,'#eef4fc');gr.addColorStop(0.5,'#c2d2e6');gr.addColorStop(1,'#8fa3bd');
+ ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
+ // среда
+ const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#5fb6dd',soil:'#6b4f35',bark:'#8a6a45'}[s.cond.medium];
+ ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(x,y,r*0.82,r*0.42,0,0,7);ctx.fill();
+ // блик
+ const g2=ctx.createRadialGradient(x-r*0.3,y-r*0.25,r*0.1,x,y,r);
+ g2.addColorStop(0,'rgba(255,255,255,0.6)');g2.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(x,y,r,r*0.55,0,0,7);ctx.fill();
+ // организмы
+ const n=Math.min(10,2+Math.log10(s.pop+1)*2.4);
+ for(let i=0;i<n;i++){const a=i*2.4+t*0.5,rad=r*0.55*Math.sqrt((i+1)/n);
+  drawCell(x+Math.cos(a)*rad,y+Math.sin(a)*rad*0.45,3+s.genes.grow*0.05,GRP[s.grp].col,s.grp,i+t);}
+ // рамка выделения
+ ctx.strokeStyle=selected?'#5b8ff0':'rgba(130,170,255,0.4)';ctx.lineWidth=selected?3.5:1.5;
+ ctx.beginPath();ctx.ellipse(x,y,r*1.05,r*0.58,0,0,7);ctx.stroke();
+ // подпись
+ txt(s.n.slice(0,16),x,y+r*0.55+16,selected?'#ffffff':'#cfe0ff',12,'center');
+ txt(GRP[s.grp].n+' · '+fmt(s.pop),x,y+r*0.55+30,'#8fa4c8',10,'center');
+}
+function renderLab(){
+ DISHES.length=0;
+ const g1=ctx.createLinearGradient(0,0,0,H);
+ g1.addColorStop(0,'#16264a');g1.addColorStop(1,'#070b18');
+ ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+ // === АКВАРИУМ ===
+ const ax=245,ay=40,aw=510,ah=250;
+ ctx.fillStyle='rgba(0,0,0,0.5)';rr(ax+8,ay+10,aw,ah,14);ctx.fill();
+ // вода
+ const wg=ctx.createLinearGradient(0,ay,0,ay+ah);
+ wg.addColorStop(0,'#3f9fd8');wg.addColorStop(1,'#0a3a63');
+ ctx.fillStyle=wg;rr(ax,ay,aw,ah,12);ctx.fill();
+ // световые лучи
+ ctx.save();rr(ax,ay,aw,ah,12);ctx.clip();
+ ctx.fillStyle='rgba(255,255,255,0.06)';
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(ax+60+i*130,ay);ctx.lineTo(ax+110+i*130,ay);
+  ctx.lineTo(ax+40+i*130,ay+ah);ctx.lineTo(ax-20+i*130,ay+ah);ctx.fill();}
+ // пузырьки
+ for(let i=0;i<10;i++){const ph=(t*0.35+i*0.37)%1;
+  ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-ph))+')';
+  ctx.beginPath();ctx.arc(ax+40+i*48,ay+ah-10-ph*(ah-30),2+ph*3,0,7);ctx.fill();}
+ // водоросли-декор
+ ctx.strokeStyle='#0e5c33';ctx.lineWidth=4;ctx.lineCap='round';
+ for(let i=0;i<6;i++){const bx=ax+40+i*85;
+  for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(bx,ay+ah);
+   ctx.quadraticCurveTo(bx+Math.sin(t*1.2+i+j)*12,ay+ah-14*(j+1),bx+Math.sin(t*1.2+i+j)*18,ay+ah-16-j*22);ctx.stroke();}}
+ // гравий
+ ctx.fillStyle='#6b5a44';ctx.beginPath();ctx.moveTo(ax,ay+ah);ctx.lineTo(ax,ay+ah-14);
+ for(let i=0;i<=25;i++)ctx.lineTo(ax+i*aw/25,ay+ah-14-Math.sin(i*1.7)*5);
+ ctx.lineTo(ax+aw,ay+ah);ctx.fill();
+ // плавающие культуры водных видов
+ const aquas=G.spec.filter(s=>AQUATIC.includes(s.grp));
+ aquas.slice(0,4).forEach((s,si)=>{
+  const n=Math.min(5,2+Math.log10(s.pop+1)*1.5);
+  for(let i=0;i<n;i++){
+   const a=t*0.5+i*1.7+si*2;
+   const cx2=ax+70+((i*140+si*90+t*22)% (aw-140));
+   const cy2=ay+40+Math.sin(a)*55+si*20;
+   drawCell(cx2,cy2,7+s.genes.grow*0.08,GRP[s.grp].col,s.grp,a*2);}
+ });
+ ctx.restore();
+ // рамка и крышка аквариума
+ ctx.strokeStyle='#5b8ff0';ctx.lineWidth=4;rr(ax,ay,aw,ah,12);ctx.stroke();
+ ctx.fillStyle='#26314f';ctx.fillRect(ax-6,ay-10,aw+12,12);
+ txt('🌊 АКВАРИУМ · водные культуры: '+(aquas.length?aquas.map(s=>s.n.slice(0,10)).join(', '):'—'),ax+aw/2,ay-16,'#9fd8ff',12,'center');
+ // === СТОЛ ===
+ const ty=400;
+ ctx.fillStyle='#2c3a63';ctx.fillRect(230,ty,540,22);
+ const tg=ctx.createLinearGradient(0,ty,0,ty+22);tg.addColorStop(0,'#3a4a7d');tg.addColorStop(1,'#1c2745');
+ ctx.fillStyle=tg;ctx.fillRect(230,ty,540,22);
+ ctx.fillStyle='#141d38';ctx.fillRect(250,ty+22,30,140);ctx.fillRect(720,ty+22,30,140);
+ // тень под столом
+ ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(500,ty+168,290,16,0,0,7);ctx.fill();
+ // === ЧАШКИ ПЕТРИ ===
+ const list=G.spec.slice(0,8);
+ list.forEach((s,i)=>{
+  const row=Math.floor(i/4),col=i%4;
+  const x=300+col*130,y=ty-(row?46:0);
+  const r=row?30:40;
+  drawDish(x,y,r,s,i===sel);
+  DISHES.push({x:x,y:y,r:r+12,i:i});
+ });
+ if(!list.length)txt('Каталог пуст — купи образцы в 🛒 Каталоге',500,ty-30,'#8fa4c8',14,'center');
+ txt('👆 Клик по чашке — выбрать образец',500,ty+60,'#9fb4d8',12,'center');
+ // микроорганизмы над столом для выбранного
+ const s=G.spec[sel];
+ if(s){txt('Выбран: '+s.n,500,ty+86,'#ffffff',13,'center');
+  drawCell(390,ty+112,10+s.genes.grow*0.15,GRP[s.grp].col,s.grp,t);
+  txt('пригодность среды: '+Math.round(fitness(s)*100)+'%',505,ty+116,fitness(s)>0.5?'#7ef0b2':'#f87171',12,'center');}
+}
 function renderMicro(){
- const s=G.spec[sel]||G.spec[0];if(!s)return;
+ const s=G.spec[sel];if(!s){renderLab();return;}
  const col=GRP[s.grp].col;
- const g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,W*0.62);
- g.addColorStop(0,s.cond.temp>40?'#2a1008':s.cond.temp<10?'#0a1a2c':'#0d2038');
- g.addColorStop(1,'#04060c');
+ const g=ctx.createRadialGradient(W/2,H/2,60,W/2,H/2,W*0.6);
+ g.addColorStop(0,'#14284a');g.addColorStop(1,'#04060c');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // подсветка под углом
- const lg=ctx.createRadialGradient(W*0.38,H*0.3,40,W*0.38,H*0.3,420);
- lg.addColorStop(0,'rgba(255,255,255,0.10)');lg.addColorStop(1,'rgba(0,0,0,0)');
+ const lg=ctx.createRadialGradient(W*0.4,H*0.35,40,W*0.4,H*0.35,430);
+ lg.addColorStop(0,'rgba(255,255,255,0.13)');lg.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
- // чаша
- ctx.save();ctx.translate(W/2,H/2);
- ctx.fillStyle='rgba(0,0,0,0.6)';ctx.beginPath();ctx.ellipse(10,26,300,220,0,0,7);ctx.fill();
- const dg=ctx.createRadialGradient(-60,-60,40,0,0,320);
- dg.addColorStop(0,'rgba(255,255,255,0.16)');dg.addColorStop(1,'rgba(255,255,255,0.02)');
- ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(0,0,300,220,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(W/2,H/2-20);
+ ctx.fillStyle='rgba(0,0,0,0.6)';ctx.beginPath();ctx.ellipse(10,26,290,210,0,0,7);ctx.fill();
+ const dg=ctx.createRadialGradient(-60,-60,40,0,0,310);
+ dg.addColorStop(0,'rgba(255,255,255,0.2)');dg.addColorStop(1,'rgba(255,255,255,0.03)');
+ ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(0,0,290,210,0,0,7);ctx.fill();
  const mcol={agar:'#c8b98a',broth:'#c98d4a',water:'#4aa8d8',soil:'#5d4430',bark:'#7a5a3a'}[s.cond.medium];
- ctx.globalAlpha=0.55;ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(0,0,272,196,0,0,7);ctx.fill();ctx.globalAlpha=1;
- // организм
+ ctx.globalAlpha=0.55;ctx.fillStyle=mcol;ctx.beginPath();ctx.ellipse(0,0,262,188,0,0,7);ctx.fill();ctx.globalAlpha=1;
  const N=Math.min(9,3+Math.log10(s.pop+1)*2);
  for(let i=0;i<N;i++){
-  const a=i*2.4+t*(0.2+s.genes.grow*0.004),rr=90+((i*53)%150);
-  const x=Math.cos(a)*rr,y=Math.sin(a)*rr*0.6,sc=26+s.genes.grow*0.35;
-  drawCell(x,y,sc,col,s.grp);
+  const a=i*2.4+t*(0.2+s.genes.grow*0.004),rad=85+((i*53)%140);
+  drawCell(Math.cos(a)*rad,Math.sin(a)*rad*0.6,22+s.genes.grow*0.4,col,s.grp,a*2);
  }
- // пузырьки
  for(let i=0;i<6;i++){const ph=(t*0.4+i*1.7)%1;
   ctx.fillStyle='rgba(255,255,255,'+(0.25*(1-ph))+')';
-  ctx.beginPath();ctx.arc(-200+i*80,120-ph*180,3+ph*4,0,7);ctx.fill();}
- ctx.strokeStyle='rgba(190,215,255,0.5)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,300,220,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(-190+i*75,110-ph*170,3+ph*4,0,7);ctx.fill();}
+ ctx.strokeStyle='rgba(190,215,255,0.5)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,290,210,0,0,7);ctx.stroke();
  ctx.restore();
- // HUD
  const f=fitness(s);
  R(30,60,8,110,'#101a30');R(30,60+110*(1-f),8,110*f,'#7ef0b2');
- txt('пригодность '+Math.round(f*100)+'%',26,182,'#7ef0b2',11);
- R(W-200,60,170,8,'#101a30');R(W-200,60,170*s.o2||0,8,'#22d3ee');
- txt('🌡 '+Math.round(s.cond.temp)+'°C   pH '+(+s.cond.ph).toFixed(1)+'   ☀ '+Math.round(s.cond.light)+'%',W/2,44,'rgba(220,235,255,0.9)',13,'center');
- txt('🔬 '+s.n+' — поколение '+s.gen+(s.hybrid?' (гибрид)':''),W/2,H-40,'#cfe0ff',15,'center');
- txt('🖱 покрути условия справа — организм живо отреагирует ростом или вымиранием',W/2,H-20,'rgba(160,190,255,0.5)',11,'center');
+ txt('пригодность '+Math.round(f*100)+'%',26,184,'#7ef0b2',11);
+ txt('🌡 '+Math.round(s.cond.temp)+'°C   pH '+(+s.cond.ph).toFixed(1)+'   ☀ '+Math.round(s.cond.light)+'%   '+(s.cond.medium?MED[s.cond.medium]:''),W/2,44,'rgba(220,235,255,0.9)',14,'center');
+ txt('🔬 '+s.n+' — поколение '+s.gen+(s.hybrid?' (гибрид)':''),W/2,H-44,'#cfe0ff',15,'center');
+ txt('ползунки справа меняют среду: организм растёт или вымирает в реальном времени',W/2,H-22,'rgba(160,190,255,0.55)',11,'center');
 }
 /* ================ ЦИКЛ ================= */
 let last=0;
-function loop(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;t+=dt;tick(dt);
- if(scene==='lab')renderLab();else renderMicro();
- requestAnimationFrame(loop);}
+function loop(ts){
+ try{
+  const dt=Math.min(0.05,(ts-last)/1000);last=ts;t+=dt;
+  tick(dt);
+  if(scene==='lab')renderLab();else renderMicro();
+ }catch(e){
+  const d=document.getElementById('err');d.style.display='block';
+  d.textContent='⚠ Ошибка отрисовки: '+e.message;
+ }
+ requestAnimationFrame(loop);
+}
 cvs.addEventListener('click',e=>{
- const r=cvs.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
- if(scene==='lab'){const list=G.spec.slice(0,12);
-  list.forEach((s,i)=>{const x=150+(i%6)*160,y=110+Math.floor(i/6)*120;
-   if(Math.hypot(mx-x,my-y)<50)select(i);});}
+ const r=cvs.getBoundingClientRect();
+ const mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+ if(scene!=='lab')return;
+ for(const d of DISHES){if(Math.hypot(mx-d.x,my-d.y)<d.r+16){select(d.i);return;}}
 });
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 if(!loadG())newGame();
@@ -487,4 +546,3 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
